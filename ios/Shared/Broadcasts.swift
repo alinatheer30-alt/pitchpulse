@@ -131,6 +131,15 @@ enum Broadcasts {
               validFrom: "2026-07-01", validUntil: "2027-06-30", notes: nil, source: "https://www.footaz.net/competition/saudi-pro-league/"),
     ]
 
+    /// Premier League matches kicking off between 2:45pm and 5:15pm on a Saturday can't be shown live in the UK.
+    static func ukBlackout(_ f: Fixture) -> Bool {
+        guard f.league.slug == "eng.1" else { return false }
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Europe/London")!
+        let c = cal.dateComponents([.weekday, .hour, .minute], from: f.kickoff)
+        let minute = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        return c.weekday == 7 && minute >= 14 * 60 + 45 && minute <= 17 * 60 + 15
+    }
+
     static func rightsFor(slug: String?, country: String, on date: Date) -> [RightsEntry] {
         guard let slug else { return [] }
         let day = ESPN.ymd(date)

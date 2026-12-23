@@ -13,7 +13,7 @@ struct OverviewTab: View {
     var body: some View {
         let f = core.fixture
         VStack(alignment: .leading, spacing: PP.S.lg) {
-            if let b = extras?.broadcast { WatchCard(info: b, channels: channels[b.country] ?? (b.country == "US" ? b.usListings : [])) { openTab(.tv) } }
+            if let b = extras?.broadcast { WatchCard(info: b, blackout: b.country == "GB" && (channels["GB"] ?? []).isEmpty && Broadcasts.ukBlackout(f), channels: channels[b.country] ?? (b.country == "US" ? b.usListings : [])) { openTab(.tv) } }
             factsCard(f)
             if let e = extras, !e.form.home.isEmpty || !e.form.away.isEmpty { formCard(f, e) }
             if let e = extras, !e.injuries.isEmpty { injuriesCard(f, e) }
@@ -476,7 +476,7 @@ struct BroadcastTab: View {
     var body: some View {
         VStack(alignment: .leading, spacing: PP.S.lg) {
             ForEach(model.prefs.watchCountries, id: \.self) { c in
-                CountryWatchCard(country: c, rights: Broadcasts.rightsFor(slug: fixture.league.slug, country: c, on: fixture.kickoff),
+                CountryWatchCard(country: c, blackout: c == "GB" && (channels[c] ?? []).isEmpty && Broadcasts.ukBlackout(fixture), rights: Broadcasts.rightsFor(slug: fixture.league.slug, country: c, on: fixture.kickoff),
                                  listed: channels[c] ?? (c == "US" ? info?.usListings ?? [] : []))
             }
             Text("These services hold the rights to \(fixture.league.name). Channels can change on the day. Most services only work inside their own country. Change the list in Following, under Region.")
@@ -498,8 +498,18 @@ struct ChannelNames: View {
     }
 }
 
+struct BlackoutNote: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Not live on UK TV").font(PP.F.title).foregroundStyle(PP.C.text)
+            Text("Saturday 3pm Premier League games can't be shown live in the UK.").font(PP.F.callout).foregroundStyle(PP.C.text2)
+        }
+    }
+}
+
 struct CountryWatchCard: View {
     let country: String
+    let blackout: Bool
     let rights: [RightsEntry]
     let listed: [String]
 
@@ -507,9 +517,9 @@ struct CountryWatchCard: View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
                 Text("\(flag(country)) \(countryName(country))").font(PP.F.headline).foregroundStyle(PP.C.text)
-                ChannelNames(names: listed, hasRights: !rights.isEmpty)
+                if blackout { BlackoutNote() } else { ChannelNames(names: listed, hasRights: !rights.isEmpty) }
                 if rights.isEmpty, listed.isEmpty { Text("No broadcaster confirmed for this competition.").font(PP.F.callout).foregroundStyle(PP.C.text2) }
-                ForEach(rights) { r in
+                ForEach(blackout ? [] : rights) { r in
                     Text(r.broadcaster).font(PP.F.callout).foregroundStyle(PP.C.text2)
                     ForEach(r.watch) { w in
                         Link(destination: w.url) {

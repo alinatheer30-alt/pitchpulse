@@ -1,12 +1,15 @@
 {
  "updated": "2026-12-23",
  "sources": [
-  "livesoccertv.com",
-  "live-footballontv.com",
   "101greatgoals.com",
   "espn.com",
+  "live-footballontv.com",
+  "livesoccertv.com",
+  "nbcsports.com",
   "sportsbrackets.net",
-  "thesportscast.net"
+  "thesportscast.net",
+  "tvfootball.co.uk",
+  "wheresthematch.com"
  ],
  "matches": [
   {
@@ -15,10 +18,22 @@
    "away": "Leeds United",
    "channels": {
     "BH": [
-     "beIN Sports 1 HD"
+     "beIN Sports 1 HD",
+     "beIN Sports English",
+     "beIN SPORTS CONNECT",
+     "TOD"
     ],
     "IL": [
      "Sport 1"
+    ],
+    "PL": [
+     "CANAL+ Extra 1",
+     "CANAL+"
+    ],
+    "ES": [
+     "DAZN 1",
+     "DAZN",
+     "Movistar Plus+"
     ],
     "GB": [
      "TNT Sports 1",
@@ -27,7 +42,8 @@
     ],
     "US": [
      "USA Network",
-     "Universo"
+     "Universo",
+     "Telemundo Deportes"
     ]
    }
   },
@@ -38,7 +54,8 @@
    "channels": {
     "US": [
      "USA Network",
-     "Universo"
+     "Universo",
+     "Fubo"
     ]
    }
   },
@@ -49,6 +66,17 @@
    "channels": {
     "US": [
      "NBCSN",
+     "Peacock",
+     "Fubo"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-26",
+   "home": "Ipswich Town",
+   "away": "Brentford",
+   "channels": {
+    "US": [
      "Peacock"
     ]
    }
@@ -59,7 +87,16 @@
    "away": "AFC Bournemouth",
    "channels": {
     "BH": [
-     "beIN Sports 1 HD"
+     "beIN Sports 1 HD",
+     "beIN SPORTS CONNECT"
+    ],
+    "ES": [
+     "DAZN"
+    ],
+    "US": [
+     "NBCSN",
+     "Peacock",
+     "Fubo"
     ]
    }
   },
@@ -69,19 +106,37 @@
    "away": "Liverpool",
    "channels": {
     "BH": [
-     "beIN Sports 1 HD"
+     "beIN Sports 1 HD",
+     "beIN Sports English",
+     "beIN 4K Arabia",
+     "beIN SPORTS CONNECT",
+     "TOD"
     ],
     "IL": [
      "Sport 1"
     ],
+    "PL": [
+     "CANAL+ Extra 1",
+     "CANAL+"
+    ],
+    "ES": [
+     "DAZN 1",
+     "DAZN",
+     "Movistar Plus+"
+    ],
     "GB": [
      "Sky Sports Main Event",
-     "Sky Sports Premier League"
+     "Sky Sports Premier League",
+     "Sky Sports Ultra HDR",
+     "Sky Go",
+     "NOW"
     ],
     "US": [
      "NBC",
      "Telemundo",
-     "Peacock"
+     "Universo",
+     "Peacock",
+     "Fubo"
     ]
    }
   },
@@ -91,14 +146,36 @@
    "away": "Manchester City",
    "channels": {
     "BH": [
-     "beIN Sports 1 HD"
+     "beIN Sports 1 HD",
+     "beIN Sports English",
+     "beIN SPORTS CONNECT",
+     "TOD"
     ],
     "IL": [
      "Sport 1"
     ],
+    "PL": [
+     "CANAL+ Extra 1",
+     "CANAL+"
+    ],
+    "ES": [
+     "DAZN 1",
+     "DAZN",
+     "Movistar Plus+"
+    ],
     "GB": [
      "Sky Sports Main Event",
-     "Sky Sports Premier League"
+     "Sky Sports Premier League",
+     "Sky Sports Ultra HDR",
+     "Sky Go",
+     "NOW"
+    ],
+    "US": [
+     "NBC",
+     "Telemundo",
+     "Universo",
+     "Peacock",
+     "Fubo"
     ]
    }
   },
@@ -108,13 +185,34 @@
    "away": "Chelsea",
    "channels": {
     "BH": [
-     "beIN Sports 1 HD"
+     "beIN Sports 1 HD",
+     "beIN Sports English",
+     "beIN SPORTS CONNECT",
+     "TOD"
     ],
     "IL": [
      "Sport 1"
     ],
+    "PL": [
+     "CANAL+ Extra 1",
+     "CANAL+"
+    ],
+    "ES": [
+     "DAZN 1",
+     "DAZN",
+     "Movistar Plus+"
+    ],
+    "GB": [
+     "Sky Sports Main Event",
+     "Sky Sports Premier League",
+     "Sky Sports Ultra HDR",
+     "Sky Go",
+     "NOW"
+    ],
     "US": [
-     "USA Network"
+     "USA Network",
+     "Telemundo",
+     "Fubo"
     ]
    }
   },
@@ -124,13 +222,35 @@
    "away": "Nottingham Forest",
    "channels": {
     "BH": [
-     "beIN Sports 1 HD"
+     "beIN Sports 1 HD",
+     "beIN Sports English",
+     "beIN 4K Arabia",
+     "beIN SPORTS CONNECT",
+     "TOD"
     ],
     "IL": [
      "Sport 1"
     ],
+    "PL": [
+     "CANAL+ Extra 1",
+     "CANAL+"
+    ],
+    "ES": [
+     "DAZN 1",
+     "DAZN",
+     "Movistar Plus+"
+    ],
+    "GB": [
+     "Sky Sports Main Event",
+     "Sky Sports Premier League",
+     "Sky Sports Ultra HDR",
+     "Sky Go",
+     "NOW"
+    ],
     "US": [
-     "USA Network"
+     "USA Network",
+     "Telemundo",
+     "Fubo"
     ]
    }
   },
@@ -140,10 +260,21 @@
    "away": "Arsenal",
    "channels": {
     "BH": [
-     "beIN Sports 1 HD"
+     "beIN Sports 1 HD",
+     "beIN SPORTS CONNECT"
     ],
     "IL": [
      "Sport 1"
+    ],
+    "ES": [
+     "DAZN"
+    ],
+    "GB": [
+     "Sky Sports Main Event",
+     "Sky Sports Premier League",
+     "Sky Sports Ultra HDR",
+     "Sky Go",
+     "NOW"
     ]
    }
   }

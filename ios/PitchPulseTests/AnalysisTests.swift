@@ -137,6 +137,8 @@ extension LiveDataTests {
             let hit = byDay[m.date]?.first { ChannelGuide.key($0.home.name) == ChannelGuide.key(m.home) && ChannelGuide.key($0.away.name) == ChannelGuide.key(m.away) }
             let f = try XCTUnwrap(hit, "\(m.home) v \(m.away)")
             XCTAssertEqual(guide.channels(for: f), m.channels)
+            // Spurs v Bournemouth and the other Saturday 3pm games: blacked out. The televised ones: not.
+            XCTAssertEqual(Broadcasts.ukBlackout(f), m.channels["GB"] == nil, "\(m.home) v \(m.away)")
         }
     }
 }
