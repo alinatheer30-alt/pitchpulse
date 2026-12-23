@@ -4,13 +4,18 @@ jobs:
   core:
     runs-on: ubuntu-latest
     steps:
-      - run: |
+      - shell: bash {0}
+        run: |
           B=https://site.api.espn.com/apis/site/v2/sports/soccer
-          t(){ printf 'PROBE %s ' "$1"; curl -s -A 'PitchPulse/2.0 (iOS)' -w ' HTTP%{http_code}' "$B/$1" -o /tmp/o; python3 -c "
+          cat > /tmp/p.py <<'P'
           import json
+          raw=open('/tmp/o').read()
           try:
-            d=json.load(open('/tmp/o')); e=d.get('events',[]); print(len(e), [x['date'] for x in e[:1]+e[-1:]], str(d)[:150] if not e else '')
-          except Exception as x: print('ERR',open('/tmp/o').read()[:150])"; echo; }
+              d=json.loads(raw); e=d.get('events',[])
+              print(len(e), [x['date'] for x in e[:1]+e[-1:]], raw[:160] if not e else '')
+          except Exception as x: print('ERR', raw[:160])
+          P
+          t(){ c=$(curl -s -A 'PitchPulse/2.0 (iOS)' -w '%{http_code}' "$B/$1" -o /tmp/o); echo "PROBE $1 HTTP$c $(python3 /tmp/p.py)"; }
           t "eng.1/scoreboard?dates=20261223-20270206&limit=300"
           t "eng.1/scoreboard?dates=20261223-20270206&limit=200"
           t "eng.1/scoreboard?dates=20261223-20270206&limit=100"
