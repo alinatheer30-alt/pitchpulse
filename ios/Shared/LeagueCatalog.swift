@@ -78,22 +78,21 @@ enum LeagueCatalog {
 
     /// ESPN's numeric league ID (used by the all-competitions feed) and logo for each slug.
     static let feed: [String: (id: Int, logo: String)] = [
-        "$s": (%s, "%s' % (l['id'], (d or g or [dict(href='')])[0]['href']))"; done[0m"),
         "eng.1": (700, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/23.png"),
         "eng.2": (3914, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/24.png"),
         "eng.fa": (3918, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/40.png"),
         "eng.league_cup": (3920, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/41.png"),
         "esp.1": (740, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/15.png"),
-        "esp.2": (3921, "http://a.espncdn.com/i/leaguelogos/soccer/500/107.png"),
+        "esp.2": (3921, "https://a.espncdn.com/i/leaguelogos/soccer/500/107.png"),
         "esp.copa_del_rey": (3951, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/80.png"),
         "ger.1": (720, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/10.png"),
         "ger.2": (3927, "https://a.espncdn.com/i/leaguelogos/soccer/500/97.png"),
         "ger.dfb_pokal": (3954, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2061.png"),
         "ita.1": (730, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/12.png"),
-        "ita.2": (3931, "http://a.espncdn.com/i/leaguelogos/soccer/500/99.png"),
+        "ita.2": (3931, "https://a.espncdn.com/i/leaguelogos/soccer/500/99.png"),
         "ita.coppa_italia": (3956, "https://a.espncdn.com/i/leaguelogos/soccer/500/2192.png"),
         "fra.1": (710, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/9.png"),
-        "fra.2": (3926, "http://a.espncdn.com/i/leaguelogos/soccer/500-dark/96.png"),
+        "fra.2": (3926, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/96.png"),
         "fra.coupe_de_france": (3952, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/182.png"),
         "por.1": (715, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/14.png"),
         "ned.1": (725, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/11.png"),
@@ -156,7 +155,7 @@ enum LeagueCatalog {
     nonisolated(unsafe) private static var searched: [String: Entry] = [:]
     private static let lock = NSLock()
 
-    static func logo(_ slug: String) -> URL? { lock.lock(); defer { lock.unlock() }; return logos[slug] ?? feed[slug].flatMap { URL(string: $0.logo) } }
+    static func logo(_ slug: String) -> URL? { lock.lock(); defer { lock.unlock() }; return feed[slug].flatMap { URL(string: $0.logo) } ?? logos[slug] }
     static func rememberLogo(_ slug: String, _ url: URL) {
         lock.lock(); defer { lock.unlock() }
         guard logos[slug] != url else { return }
