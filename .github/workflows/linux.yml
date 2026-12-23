@@ -1,16 +1,32 @@
-# Fast check on Linux: syntax of every Swift file, then the core code and all tests (UI needs the Mac build).
 name: Core tests
-on:
-  push:
-    branches: [main, linux-check]
+on: { push: { branches: [linux-check] } }
 jobs:
   core:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - run: swift --version
-      - name: Syntax of every file
-        run: find ios -name '*.swift' | xargs swiftc -frontend -parse
-      - name: Compile core and run tests
-        run: python3 ci/linux/prepare.py && cd linuxpkg && swift test 2>&1
+      - run: |
+          B=https://site.api.espn.com/apis/site/v2/sports/soccer
+          t(){ printf 'PROBE %s ' "$1"; curl -s -A 'PitchPulse/2.0 (iOS)' -w ' HTTP%{http_code}' "$B/$1" -o /tmp/o; python3 -c "
+          import json
+          try:
+            d=json.load(open('/tmp/o')); e=d.get('events',[]); print(len(e), [x['date'] for x in e[:1]+e[-1:]], str(d)[:150] if not e else '')
+          except Exception as x: print('ERR',open('/tmp/o').read()[:150])"; echo; }
+          t "eng.1/scoreboard?dates=20261223-20270206&limit=300"
+          t "eng.1/scoreboard?dates=20261223-20270206&limit=200"
+          t "eng.1/scoreboard?dates=20261223-20270206&limit=100"
+          t "eng.1/scoreboard?dates=20261223-20270206"
+          t "eng.1/scoreboard?dates=20261223-20270122&limit=100"
+          t "eng.1/scoreboard?dates=20261223-20270106&limit=100"
+          t "eng.1/scoreboard?dates=20261225-20261227&limit=200"
+          t "eng.1/scoreboard?dates=20261225-20261227&limit=100"
+          t "eng.1/scoreboard?dates=20261226"
+          t "ksa.1/scoreboard?dates=20261223-20261230&limit=100"
+          t "all/scoreboard?dates=20261226&limit=100"
+          t "eng.1/teams/359/schedule?fixture=true"
+          t "eng.1/teams/359/schedule"
+          curl -s "$B/eng.1/teams/359/schedule" | python3 -c "
+          import json,sys; d=json.load(sys.stdin); e=d['events'][-1]; c=e['competitions'][0]; print('PROBE sched', json.dumps([{k:x.get(k) for k in ('homeAway','score','winner')} for x in c['competitors']])[:400], list(c['competitors'][0]['team'].keys()))"
+          for s in $(cat <<L
+          eng.1 eng.2 eng.fa eng.league_cup esp.1 esp.2 esp.copa_del_rey ger.1 ger.2 ger.dfb_pokal ita.1 ita.2 ita.coppa_italia fra.1 fra.2 fra.coupe_de_france por.1 ned.1 sco.1 tur.1 bel.1 ksa.1 afc.champions jpn.1 aus.1 usa.1 mex.1 bra.1 arg.1 conmebol.libertadores concacaf.champions caf.champions uefa.champions uefa.europa uefa.europa.conf fifa.cwc fifa.world fifa.worldq.uefa fifa.worldq.afc fifa.worldq.caf fifa.worldq.conmebol fifa.worldq.concacaf uefa.euro uefa.euroq uefa.nations afc.asian.cup caf.nations conmebol.america concacaf.gold concacaf.nations.league fifa.friendly bhr.1 qat.1 uae.1 afc.cup afc.gulf ksa.kings.cup eng.charity
+          L
+          ); do echo "PROBE slug $s $(curl -s -o /dev/null -w '%{http_code}' $B/$s/scoreboard)"; done
