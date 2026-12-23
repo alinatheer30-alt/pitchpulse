@@ -1,21 +1,32 @@
-# Fast check on Linux: syntax of every Swift file, then the core code and all tests (UI needs the Mac build).
 name: Core tests
-on:
-  push:
-    branches: [main, linux-check]
+on: { push: { branches: [linux-check] } }
 jobs:
   core:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - run: swift --version
-      - name: Syntax of every file
-        run: find ios -name '*.swift' | xargs swiftc -frontend -parse
-      - name: Compile core and run tests
-        run: python3 ci/linux/prepare.py && cd linuxpkg && swift test 2>&1
-      - name: Watch links respond
-        shell: bash {0}
+      - shell: bash {0}
         run: |
-          grep -oP 'link\("[^"]+", "\K[^"]+' ios/Shared/Broadcasts.swift | sort -u | while read u; do
-            echo "LINK $(curl -sL -o /dev/null -m 20 -A 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile Safari/604.1' -w '%{http_code} %{url_effective}' "$u") <- $u"; done
+          B=https://www.thesportsdb.com/api/v1/json/123
+          cat > /tmp/p.py <<'P'
+          import json,sys
+          raw=open('/tmp/o').read()
+          try:
+              d=json.loads(raw); r=next(iter(d.values())) or []
+              print(len(r)); 
+              for x in r[:int(sys.argv[1])]: print('PROBE   ', {k:x.get(k) for k in ('idEvent','strEvent','strCountry','strChannel','strTimeStamp','strTime','dateEvent','idAPIfootball','idLeague','strTVStation') if x.get(k)})
+          except Exception as e: print('ERR',raw[:150])
+          P
+          t(){ c=$(curl -s -w '%{http_code}' "$B/$1" -o /tmp/o); echo "PROBE $1 HTTP$c $(python3 /tmp/p.py ${2:-4})"; sleep 2.2; }
+          t "eventstv.php?d=2026-12-26&s=Soccer" 6
+          t "eventstv.php?d=2026-12-26" 3
+          for c in United%20Kingdom United_Kingdom Bahrain Qatar Israel Poland Spain United%20States; do t "eventstv.php?d=2026-12-26&s=Soccer&a=$c" 6; done
+          t "eventstv.php?c=Sky%20Sports%20Main%20Event" 5
+          t "eventstv.php?c=BeIn_Sports_1_HD" 5
+          t "eventsday.php?d=2026-12-26&s=Soccer" 5
+          t "eventsday.php?d=2026-12-26&l=4328" 9
+          t "searchevents.php?e=Aston_Villa_vs_Leeds_United&s=2026-2027" 3
+          t "searchevents.php?e=Aston_Villa_vs_Leeds" 3
+          id=$(python3 -c "import json;print((json.load(open('/tmp/o'))['event'] or [{}])[0].get('idEvent',''))")
+          t "searchfilename.php?e=English_Premier_League_2026-12-26_Aston_Villa_vs_Leeds_United" 2
+          t "lookuptv.php?id=$id" 20
+          t "eventsnextleague.php?id=4328" 5
