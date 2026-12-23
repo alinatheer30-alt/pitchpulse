@@ -16,22 +16,23 @@ jobs:
           except Exception as x: print('ERR', raw[:160])
           P
           t(){ c=$(curl -s -A 'PitchPulse/2.0 (iOS)' -w '%{http_code}' "$B/$1" -o /tmp/o); echo "PROBE $1 HTTP$c $(python3 /tmp/p.py)"; }
-          t "eng.1/scoreboard?dates=20261223-20270206&limit=300"
-          t "eng.1/scoreboard?dates=20261223-20270206&limit=200"
-          t "eng.1/scoreboard?dates=20261223-20270206&limit=100"
-          t "eng.1/scoreboard?dates=20261223-20270206"
-          t "eng.1/scoreboard?dates=20261223-20270122&limit=100"
-          t "eng.1/scoreboard?dates=20261223-20270106&limit=100"
-          t "eng.1/scoreboard?dates=20261225-20261227&limit=200"
-          t "eng.1/scoreboard?dates=20261225-20261227&limit=100"
-          t "eng.1/scoreboard?dates=20261226"
-          t "ksa.1/scoreboard?dates=20261223-20261230&limit=100"
-          t "all/scoreboard?dates=20261226&limit=100"
-          t "eng.1/teams/359/schedule?fixture=true"
-          t "eng.1/teams/359/schedule"
-          curl -s "$B/eng.1/teams/359/schedule" | python3 -c "
-          import json,sys; d=json.load(sys.stdin); e=d['events'][-1]; c=e['competitions'][0]; print('PROBE sched', json.dumps([{k:x.get(k) for k in ('homeAway','score','winner')} for x in c['competitors']])[:400], list(c['competitors'][0]['team'].keys()))"
-          for s in $(cat <<L
-          eng.1 eng.2 eng.fa eng.league_cup esp.1 esp.2 esp.copa_del_rey ger.1 ger.2 ger.dfb_pokal ita.1 ita.2 ita.coppa_italia fra.1 fra.2 fra.coupe_de_france por.1 ned.1 sco.1 tur.1 bel.1 ksa.1 afc.champions jpn.1 aus.1 usa.1 mex.1 bra.1 arg.1 conmebol.libertadores concacaf.champions caf.champions uefa.champions uefa.europa uefa.europa.conf fifa.cwc fifa.world fifa.worldq.uefa fifa.worldq.afc fifa.worldq.caf fifa.worldq.conmebol fifa.worldq.concacaf uefa.euro uefa.euroq uefa.nations afc.asian.cup caf.nations conmebol.america concacaf.gold concacaf.nations.league fifa.friendly bhr.1 qat.1 uae.1 afc.cup afc.gulf ksa.kings.cup eng.charity
-          L
-          ); do echo "PROBE slug $s $(curl -s -o /dev/null -w '%{http_code}' $B/$s/scoreboard)"; done
+          t "eng.1/scoreboard?dates=202612"
+          t "eng.1/scoreboard?dates=202701&limit=200"
+          t "eng.1/scoreboard?dates=2026"
+          t "eng.1/scoreboard?dates=20261223-20261224"
+          t "eng.1/scoreboard"
+          t "all/scoreboard?dates=20261226&limit=500"
+          t "all/scoreboard?dates=20261219&limit=500"
+          t "all/scoreboard?dates=20261219"
+          t "all/scoreboard?dates=20261223&limit=500"
+          cat > /tmp/q.py <<'P'
+          import json,collections
+          d=json.load(open('/tmp/o')); print('PROBE topkeys',list(d.keys()), 'leagues', json.dumps(d.get('leagues',[]))[:600])
+          e=d['events'][0]; print('PROBE event', json.dumps({k:v for k,v in e.items() if k!='competitions'})[:1500])
+          c=e['competitions'][0]; print('PROBE compkeys',{k:(v if not isinstance(v,(list,dict)) else type(v).__name__) for k,v in c.items()})
+          print('PROBE team',json.dumps(c['competitors'][0]['team'])[:700])
+          print('PROBE uids',collections.Counter((x['uid'].split('~')[1], x.get('season',{}).get('slug')) for x in d['events']).most_common(60))
+          P
+          curl -s "$B/all/scoreboard?dates=20261226&limit=500" -o /tmp/o; python3 /tmp/q.py
+          curl -s "$B/eng.1/scoreboard" -o /tmp/o; python3 -c "import json;d=json.load(open('/tmp/o'));print('PROBE eng1', {k:d['leagues'][0].get(k) for k in ('id','uid','slug','name','abbreviation')}, str(d['leagues'][0].get('calendar'))[:300])"
+          for s in eng.1 eng.2 eng.fa eng.league_cup esp.1 esp.2 esp.copa_del_rey ger.1 ger.2 ger.dfb_pokal ita.1 ita.2 ita.coppa_italia fra.1 fra.2 fra.coupe_de_france por.1 ned.1 sco.1 tur.1 bel.1 ksa.1 afc.champions jpn.1 aus.1 usa.1 mex.1 bra.1 arg.1 conmebol.libertadores concacaf.champions caf.champions uefa.champions uefa.europa uefa.europa.conf fifa.cwc fifa.world fifa.worldq.uefa fifa.worldq.afc fifa.worldq.caf fifa.worldq.conmebol fifa.worldq.concacaf uefa.euro uefa.euroq uefa.nations afc.asian.cup caf.nations conmebol.america concacaf.gold concacaf.nations.league fifa.friendly ksa.kings.cup; do curl -s "$B/$s/scoreboard" -o /tmp/o; python3 -c "import json;l=json.load(open('/tmp/o'))['leagues'][0];print('PROBE L','$s',l['id'],l['slug'],l['name'])"; done
