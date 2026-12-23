@@ -1,0 +1,104 @@
+name: PitchPulse
+options:
+  bundleIdPrefix: com.pitchpulse
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+configFiles:
+  Debug: Config/Secrets.xcconfig
+  Release: Config/Secrets.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: $(PP_TEAM_ID)
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_STRICT_CONCURRENCY: minimal
+targets:
+  PitchPulse:
+    type: application
+    platform: iOS
+    sources:
+      - path: PitchPulse
+      - path: Shared
+    dependencies:
+      - target: PitchPulseWidgets
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PP_BUNDLE_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_ENTITLEMENTS: PitchPulse/PitchPulse.entitlements
+        INFOPLIST_FILE: PitchPulse/Info.plist
+    info:
+      path: PitchPulse/Info.plist
+      properties:
+        CFBundleDisplayName: PitchPulse
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        PPAppGroup: $(PP_APP_GROUP)
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: BrandMark
+          UIImageRespectsSafeAreaInsets: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.pitchpulse.refresh]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        CFBundleURLTypes:
+          - CFBundleURLName: com.pitchpulse.deeplink
+            CFBundleURLSchemes: [pitchpulse]
+        ITSAppUsesNonExemptEncryption: false
+  PitchPulseWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widgets
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PP_BUNDLE_ID).widgets
+        CODE_SIGN_ENTITLEMENTS: Widgets/Widgets.entitlements
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME: WidgetBackground
+        INFOPLIST_FILE: Widgets/Info.plist
+        SKIP_INSTALL: YES
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: PitchPulse
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        PPAppGroup: $(PP_APP_GROUP)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  PitchPulseTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: PitchPulseTests
+    dependencies:
+      - target: PitchPulse
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PP_BUNDLE_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  PitchPulse:
+    build:
+      targets:
+        PitchPulse: all
+        PitchPulseWidgets: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets: [PitchPulseTests]
+    archive:
+      config: Release

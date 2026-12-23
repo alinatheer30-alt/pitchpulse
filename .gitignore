@@ -1,0 +1,7 @@
+.DS_Store
+node_modules/
+ios/Config/Secrets.xcconfig
+ios/PitchPulse.xcodeproj/
+ios/PitchPulse/Info.plist
+ios/Widgets/Info.plist
+*.log

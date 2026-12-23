@@ -1,0 +1,76 @@
+{
+  "_readme": "Competition-level broadcast rights. Every entry MUST cite a public source. Keys: leagueId = API-Football league id. countries = ISO-3166 alpha-2. Entries without a source are rejected at load time. Add more regions/competitions here; the app only displays what is listed. This is NOT per-match confirmation — that comes from the per-fixture TV feed.",
+  "lastReviewed": "2026-12-05",
+  "rights": [
+    {
+      "leagueId": 39,
+      "competition": "Premier League",
+      "region": "MENA",
+      "countries": ["BH", "SA", "AE", "QA", "KW", "OM", "EG", "JO", "LB", "IQ", "MA", "DZ", "TN", "LY", "PS"],
+      "broadcaster": "beIN SPORTS",
+      "streaming": ["TOD"],
+      "exclusive": true,
+      "languages": ["ar", "en"],
+      "validFrom": "2025-07-01",
+      "validUntil": "2028-06-30",
+      "notes": "All 380 matches per season, Arabic and English.",
+      "source": "https://www.beinsports.com/en-mena/football/premier-league/articles-video/bein-media-group-extends-exclusive-broadcast-rights-of-the-premier-league-across-mena-until-2028-2025-06-17"
+    },
+    {
+      "leagueId": 140,
+      "competition": "LaLiga",
+      "region": "MENA",
+      "countries": ["BH", "SA", "AE", "QA", "KW", "OM"],
+      "broadcaster": "beIN SPORTS",
+      "streaming": [],
+      "exclusive": true,
+      "languages": ["ar", "en"],
+      "validFrom": "2025-07-01",
+      "validUntil": "2028-06-30",
+      "notes": "Source states 23 MENA markets until end of 2027-28; only GCC listed here pending per-country confirmation.",
+      "source": "https://www.laliga.com/en-GB/news/bein-extends-exclusive-laliga-broadcast-rights-across-34-markets-in-mena-and-apac"
+    },
+    {
+      "leagueId": 2,
+      "competition": "UEFA Champions League",
+      "region": "MENA",
+      "countries": ["BH", "SA", "AE", "QA", "KW", "OM"],
+      "broadcaster": "beIN SPORTS",
+      "streaming": [],
+      "exclusive": true,
+      "languages": ["ar", "en"],
+      "validFrom": "2024-07-01",
+      "validUntil": "2027-06-30",
+      "notes": "UEFA club competitions extension to end of 2026/27; only GCC listed pending per-country confirmation.",
+      "source": "https://www.beinsports.com/en-mena/football/articles-video/bein-media-group-extends-rights-deal-in-mena-and-asia-to-broadcast-uefa-club-competitions-until-2027-2025-04-28"
+    },
+    {
+      "leagueId": 3,
+      "competition": "UEFA Europa League",
+      "region": "MENA",
+      "countries": ["BH", "SA", "AE", "QA", "KW", "OM"],
+      "broadcaster": "beIN SPORTS",
+      "streaming": [],
+      "exclusive": true,
+      "languages": ["ar", "en"],
+      "validFrom": "2024-07-01",
+      "validUntil": "2027-06-30",
+      "notes": "Same UEFA club competitions deal.",
+      "source": "https://www.beinsports.com/en-mena/football/articles-video/bein-media-group-extends-rights-deal-in-mena-and-asia-to-broadcast-uefa-club-competitions-until-2027-2025-04-28"
+    },
+    {
+      "leagueId": 848,
+      "competition": "UEFA Conference League",
+      "region": "MENA",
+      "countries": ["BH", "SA", "AE", "QA", "KW", "OM"],
+      "broadcaster": "beIN SPORTS",
+      "streaming": [],
+      "exclusive": true,
+      "languages": ["ar", "en"],
+      "validFrom": "2024-07-01",
+      "validUntil": "2027-06-30",
+      "notes": "Same UEFA club competitions deal.",
+      "source": "https://www.beinsports.com/en-mena/football/articles-video/bein-media-group-extends-rights-deal-in-mena-and-asia-to-broadcast-uefa-club-competitions-until-2027-2025-04-28"
+    }
+  ]
+}

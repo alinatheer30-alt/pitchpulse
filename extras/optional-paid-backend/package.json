@@ -1,0 +1,15 @@
+{
+  "name": "pitchpulse-backend",
+  "version": "1.0.0",
+  "description": "PitchPulse API gateway: provider aggregation, caching, broadcast rights, widgets feed and live notification engine",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js",
+    "smoke": "node scripts/live-smoke.js"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
