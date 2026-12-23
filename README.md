@@ -33,16 +33,18 @@ A native iOS football app (SwiftUI + WidgetKit). **It costs nothing to run.** Th
 ## Check that it builds, free, without your Mac
 Push this folder to a GitHub repository. The included workflow (`.github/workflows/ios.yml`) builds the app and widgets on GitHub's Macs and runs the tests on every push. The tests include real-data checks against a known finished match (Everton 2–0 Southampton: scorer, minute, attendance, referee, and the player ID behind each line-up face), Barcelona's next fixture, the league widget feed and player search. If you connect GitHub in Claude's settings, I can push it and fix any build errors myself.
 
-## What's verified, honestly
-- ✅ I checked ESPN's field names and these exact values by reading live ESPN responses (Dec 2026): status, scores, key events, line-ups with formation and position codes, headshot URLs, attendance, officials, commentary, search and player profile.
-- ✅ The formation-layout logic was simulated and gives the expected rows.
-- ❌ **The app has not been compiled or run yet.** There was no Xcode in my environment. Expect possibly a few compile errors on the first build. The GitHub workflow or Xcode will show them.
+## Match analysis, predictions and ratings
+- **Analysis** (button on every match): what happened, what worked and what didn't for each side, and a prediction for each team's next match. Rules in `ios/Shared/MatchAnalysis.swift`; every line is backed by a number in the feed.
+- **Predictions**: a goals model using the last 10 results and the league table, blended with bookmaker prices when the feed has them. Estimates, not betting advice.
+- **PitchPulse ratings**: our own score from goals, assists, shots, fouls, cards, saves and goals conceded. The free feed has no per-player passes, tackles or duels.
 
-## Limits of the free data (hidden in the app, never faked)
-- **Player match ratings and rating-change alerts:** no free source has them, so they're hidden.
-- **Heatmaps, xG and predicted line-ups:** not in the free feeds.
-- **UAE, Qatar and Bahrain domestic leagues:** not covered by ESPN. The Saudi Pro League, Gulf national teams, AFC competitions, World Cup qualifiers and Asian Cup are covered.
-- **TV:** per-match channel confirmations exist free only for the US, via ESPN. For Bahrain the app shows verified *competition* rights: beIN SPORTS for the Premier League, LaLiga, and the Champions, Europa and Conference Leagues. It labels them as rights, not as confirmed for that match.
-- **Data source:** ESPN's feeds are public but undocumented, so ESPN could change them. All parsing is defensive, so missing fields show as unavailable rather than crashing.
+## What's verified (23 December 2026)
+- Tested on Linux with live ESPN data (`.github/workflows/linux.yml`): day fixtures, tables, teams, squads, search, news, analysis, predictions, TV rights.
+- **Not yet verified: the screens, widgets and notifications.** They need a Mac build (`.github/workflows/ios.yml`).
+
+## Limits of the free data
+- No xG, heatmaps or predicted line-ups, and no Bahrain, UAE or Qatar domestic leagues.
+- TV rights are per competition, not confirmed per match. Sources are in `ios/Shared/Broadcasts.swift`.
+- ESPN's feeds are public but undocumented and do change: in December 2026 they stopped accepting date ranges.
 
 `extras/optional-paid-backend/` holds the earlier server version (API-Football + push). You don't need it.
