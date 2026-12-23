@@ -4,7 +4,7 @@ root = pathlib.Path(__file__).resolve().parents[2]; out = root / "linuxpkg"
 shutil.rmtree(out, ignore_errors=True)
 src = out / "Sources/PitchPulse"; tst = out / "Tests/PitchPulseTests"
 src.mkdir(parents=True); tst.mkdir(parents=True)
-for n in "Models ESPN APIClient LeagueCatalog Preferences Broadcasts MatchAnalysis PlayerRatings WidgetSchedule".split():
+for n in "Models ESPN APIClient LeagueCatalog Preferences Broadcasts MatchAnalysis PlayerRatings WidgetSchedule ChannelGuide".split():
     s = (root / f"ios/Shared/{n}.swift").read_text()
     s = s.replace("import Foundation\n", "import Foundation\n#if canImport(FoundationNetworking)\nimport FoundationNetworking\n#endif\n", 1)
     s = re.sub(r"FileManager\.default\.containerURL\(forSecurityApplicationGroupIdentifier: AppGroup\.id\)\s*\?\? ", "", s)

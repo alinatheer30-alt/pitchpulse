@@ -125,4 +125,18 @@ extension LiveDataTests {
         XCTAssertGreaterThan(news.count, 5)
         print("PREDICTION| squad", a.squad.count, "news", Set(news.map { String($0.publisher.prefix(12)) }), "KSA", sa.map { "\($0.home.name) v \($0.away.name)" })
     }
+
+    /// Every match in the channel file must be a real ESPN fixture, or its channel would never show.
+    func testChannelFileMatchesRealFixtures() async throws {
+        let raw = await APIClient.shared.channelGuide()
+        let guide = try XCTUnwrap(raw)
+        XCTAssertFalse(guide.matches.isEmpty)
+        var byDay: [String: [Fixture]] = [:]
+        for m in guide.matches {
+            if byDay[m.date] == nil { byDay[m.date] = try await APIClient.shared.fixtures(on: ESPN.date(m.date + "T12:00Z")!, timeZone: TimeZone(identifier: "UTC")!) }
+            let hit = byDay[m.date]?.first { ChannelGuide.key($0.home.name) == ChannelGuide.key(m.home) && ChannelGuide.key($0.away.name) == ChannelGuide.key(m.away) }
+            let f = try XCTUnwrap(hit, "\(m.home) v \(m.away)")
+            XCTAssertEqual(guide.channels(for: f), m.channels)
+        }
+    }
 }

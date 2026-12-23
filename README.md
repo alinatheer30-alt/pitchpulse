@@ -44,7 +44,7 @@ Push this folder to a GitHub repository. The included workflow (`.github/workflo
 
 ## Limits of the free data
 - No xG, heatmaps or predicted line-ups, and no Bahrain, UAE or Qatar domestic leagues.
-- TV rights are per competition, not confirmed per match. Sources are in `ios/Shared/Broadcasts.swift`.
+- Exact channels come from `data/channels.json`, which has to be kept up to date. Without an entry the app shows the rights holder only (`ios/Shared/Broadcasts.swift`).
 - ESPN's feeds are public but undocumented and do change: in December 2026 they stopped accepting date ranges.
 
 `extras/optional-paid-backend/` holds the earlier server version (API-Football + push). You don't need it.

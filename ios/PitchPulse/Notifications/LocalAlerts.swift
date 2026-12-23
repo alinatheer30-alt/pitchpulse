@@ -79,13 +79,14 @@ final class LocalAlerts {
         let teams = prefs.teams.filter { $0.alerts.contains(.kickoff) }.prefix(10)
         var count = 0
         var seen = Set<Int>()
+        let guide = await APIClient.shared.channelGuide()
         for t in teams {
             guard let fixtures = try? await APIClient.shared.teamUpcoming(t.id, count: 3) else { continue }
             for f in fixtures where f.status.isScheduled && f.kickoff > .now && seen.insert(f.id).inserted {
                 let c = UNMutableNotificationContent()
                 c.title = "Kick-off"
                 let watch = Broadcasts.rightsFor(slug: f.league.slug, country: prefs.broadcastCountry, on: f.kickoff).first
-                c.body = "\(f.home.name) v \(f.away.name) · \(f.league.name)" + (watch.map { " · \($0.watch.first?.name ?? $0.broadcaster)" } ?? "")
+                c.body = "\(f.home.name) v \(f.away.name) · \(f.league.name)" + ((guide?.channels(for: f)[prefs.broadcastCountry]?.first ?? watch.map { $0.watch.first?.name ?? $0.broadcaster }).map { " · \($0)" } ?? "")
                 c.sound = .default
                 c.threadIdentifier = "fixture-\(f.id)"
                 c.userInfo = ["fixtureId": f.id]

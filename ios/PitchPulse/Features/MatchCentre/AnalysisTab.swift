@@ -167,6 +167,7 @@ struct PredictionCard: View {
 /// Where to watch: one button per official service.
 struct WatchCard: View {
     let info: BroadcastInfo
+    let channels: [String]
     let openDetails: () -> Void
     @Environment(\.openURL) private var openURL
 
@@ -178,9 +179,8 @@ struct WatchCard: View {
                     Spacer()
                     Button("All countries", action: openDetails).font(PP.F.callout).foregroundStyle(PP.C.text2)
                 }
-                if !info.confirmed.stations.isEmpty {
-                    Text(info.confirmed.stations.compactMap(\.name).joined(separator: ", ")).font(PP.F.callout).foregroundStyle(PP.C.text)
-                } else if info.competitionRights.isEmpty {
+                ChannelNames(names: channels, hasRights: !info.competitionRights.isEmpty)
+                if channels.isEmpty, info.competitionRights.isEmpty {
                     Text("No official broadcaster verified for \(countryName(info.country)).").font(PP.F.callout).foregroundStyle(PP.C.text2)
                 }
                 ForEach(info.competitionRights) { r in

@@ -5,6 +5,7 @@ final class MatchCentreModel {
     let id: Int
     var core: MatchCentre?
     var extras: MatchExtras?
+    var channels: [String: [String]] = [:]
     var error: Error?
     var extrasError: Error?
 
@@ -16,6 +17,7 @@ final class MatchCentreModel {
             let c = try await APIClient.shared.matchCentre(id, force: force)
             withAnimation(.snappy) { core = c }
             error = nil
+            channels = await APIClient.shared.channelGuide()?.channels(for: c.fixture) ?? channels
         } catch { if core == nil { self.error = error } }
         do {
             let e = try await APIClient.shared.matchExtras(id, country: country, force: force)
@@ -144,7 +146,7 @@ struct MatchCentreView: View {
 
     @ViewBuilder private func tabContent(_ core: MatchCentre) -> some View {
         switch tab {
-        case .overview: OverviewTab(core: core, extras: vm.extras, openTab: { tab = $0 })
+        case .overview: OverviewTab(core: core, extras: vm.extras, channels: vm.channels, openTab: { tab = $0 })
         case .analysis: AnalysisTab(core: core)
         case .timeline: TimelineTab(core: core)
         case .lineups: LineupsTab(core: core, onPlayer: { model.open(.player($0)) }, onRating: { playerSheet = $0 })
@@ -152,7 +154,7 @@ struct MatchCentreView: View {
         case .table: if let e = vm.extras { StandingsTable(groups: e.table, highlight: [core.fixture.home.id, core.fixture.away.id]) }
         case .h2h: if let e = vm.extras { H2HTab(fixture: core.fixture, items: e.headToHead) }
         case .odds: if let e = vm.extras { OddsTab(odds: e.odds) }
-        case .tv: if let e = vm.extras { BroadcastTab(fixture: core.fixture, info: e.broadcast) }
+        case .tv: if let e = vm.extras { BroadcastTab(fixture: core.fixture, info: e.broadcast, channels: vm.channels) }
         case .commentary: if let e = vm.extras { CommentaryTab(items: e.commentary ?? []) }
         }
     }

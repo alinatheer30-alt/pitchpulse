@@ -6,13 +6,14 @@ import SafariServices
 struct OverviewTab: View {
     let core: MatchCentre
     let extras: MatchExtras?
+    let channels: [String: [String]]
     let openTab: (MatchTab) -> Void
     @Environment(AppModel.self) private var model
 
     var body: some View {
         let f = core.fixture
         VStack(alignment: .leading, spacing: PP.S.lg) {
-            if let b = extras?.broadcast { WatchCard(info: b) { openTab(.tv) } }
+            if let b = extras?.broadcast { WatchCard(info: b, channels: channels[b.country] ?? (b.country == "US" ? b.usListings : [])) { openTab(.tv) } }
             factsCard(f)
             if let e = extras, !e.form.home.isEmpty || !e.form.away.isEmpty { formCard(f, e) }
             if let e = extras, !e.injuries.isEmpty { injuriesCard(f, e) }
@@ -469,16 +470,30 @@ struct OddsTab: View {
 struct BroadcastTab: View {
     let fixture: Fixture
     let info: BroadcastInfo?
+    let channels: [String: [String]]
     @Environment(AppModel.self) private var model
 
     var body: some View {
         VStack(alignment: .leading, spacing: PP.S.lg) {
             ForEach(model.prefs.watchCountries, id: \.self) { c in
                 CountryWatchCard(country: c, rights: Broadcasts.rightsFor(slug: fixture.league.slug, country: c, on: fixture.kickoff),
-                                 listed: c == "US" ? info?.usListings ?? [] : [])
+                                 listed: channels[c] ?? (c == "US" ? info?.usListings ?? [] : []))
             }
-            Text("These services hold the rights to \(fixture.league.name). They may not show every match, and most only work inside their own country. Change the list in Following, under Region.")
+            Text("These services hold the rights to \(fixture.league.name). Channels can change on the day. Most services only work inside their own country. Change the list in Following, under Region.")
                 .font(PP.F.caption).foregroundStyle(PP.C.text3).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// The exact channels for this match, or a plain note that they aren't out yet.
+struct ChannelNames: View {
+    let names: [String]
+    let hasRights: Bool
+    var body: some View {
+        if !names.isEmpty {
+            VStack(alignment: .leading, spacing: 2) { ForEach(names, id: \.self) { Text($0).font(PP.F.title).foregroundStyle(PP.C.text) } }
+        } else if hasRights {
+            Text("Exact channel not listed yet").font(PP.F.callout).foregroundStyle(PP.C.yellow)
         }
     }
 }
@@ -492,8 +507,8 @@ struct CountryWatchCard: View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
                 Text("\(flag(country)) \(countryName(country))").font(PP.F.headline).foregroundStyle(PP.C.text)
-                if !listed.isEmpty { Text("Listed for this match: \(listed.joined(separator: ", "))").font(PP.F.callout).foregroundStyle(PP.C.win) }
-                if rights.isEmpty { Text("No broadcaster confirmed for this competition.").font(PP.F.callout).foregroundStyle(PP.C.text2) }
+                ChannelNames(names: listed, hasRights: !rights.isEmpty)
+                if rights.isEmpty, listed.isEmpty { Text("No broadcaster confirmed for this competition.").font(PP.F.callout).foregroundStyle(PP.C.text2) }
                 ForEach(rights) { r in
                     Text(r.broadcaster).font(PP.F.callout).foregroundStyle(PP.C.text2)
                     ForEach(r.watch) { w in
