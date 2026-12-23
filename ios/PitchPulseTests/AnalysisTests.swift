@@ -85,4 +85,30 @@ extension LiveDataTests {
         XCTAssertEqual(p.home + p.draw + p.away, 1, accuracy: 0.0001)
         print("PREDICTION|", next.home.name, p.home, p.draw, p.away, next.away.name, p.likelyScore, p.basis)
     }
+
+    /// Boxing Day 2026 as seen from Bahrain: every match in one go, filed under the right competition.
+    func testDayFeedCoversAllCompetitions() async throws {
+        let bh = TimeZone(identifier: "Asia/Bahrain")!
+        let day = ESPN.date("2026-12-26T12:00Z")!
+        let list = try await APIClient.shared.fixtures(on: day, timeZone: bh)
+        XCTAssertGreaterThan(list.count, 40)
+        XCTAssertEqual(list.filter { $0.league.slug == "eng.1" }.count, 7)
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = bh
+        XCTAssertTrue(list.allSatisfy { cal.isDate($0.kickoff, inSameDayAs: day) })
+        print("PREDICTION| day", list.count, Set(list.map(\.league.name)).sorted())
+    }
+    func testTablesTeamsAndNews() async throws {
+        let t = try await APIClient.shared.standings(slug: "eng.1")
+        XCTAssertEqual(t.groups.first?.count, 20)
+        XCTAssertGreaterThan(t.groups.first?.first?.goalsFor ?? 0, 0)
+        let a = try await APIClient.shared.team(359)
+        XCTAssertEqual(a.team.name, "Arsenal")
+        XCTAssertFalse(a.squad.isEmpty); XCTAssertFalse(a.recent.isEmpty); XCTAssertFalse(a.upcoming.isEmpty)
+        XCTAssertNotNil(a.recent.first?.goals.home)
+        let sa = try await APIClient.shared.leagueUpcoming(ESPN.leagueID("ksa.1"), count: 3)
+        XCTAssertFalse(sa.isEmpty)
+        let news = try await APIClient.shared.news(myClub: a.team.ref, teams: [], players: [], leagues: [])
+        XCTAssertGreaterThan(news.count, 5)
+        print("PREDICTION| squad", a.squad.count, "news", Set(news.map { String($0.publisher.prefix(12)) }), "KSA", sa.map { "\($0.home.name) v \($0.away.name)" })
+    }
 }

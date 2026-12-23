@@ -50,7 +50,7 @@ enum Broadcasts {
               source: "https://www.broadbandtvnews.com/2025/08/21/mbc-to-show-bundesliga-matches-free-to-air-across-mena/"),
         Right(slugs: ["ita.1"], competition: "Serie A", countries: gcc, broadcaster: "STARZPLAY", watch: [starz], validFrom: "2025-08-01", validUntil: "2027-06-30",
               notes: nil, source: "https://sport360.com/article/football/serie_a/350471/serie-a-kicks-off-live-and-exclusively-on-starzplay-on-22-august"),
-        Right(slugs: ["ksa.1"], competition: "Saudi Pro League", countries: gcc, broadcaster: "Thmanyah", watch: [thmanyah], validFrom: "2025-08-01", validUntil: "2031-06-30",
+        Right(slugs: ["ksa.1", "ksa.kings.cup"], competition: "Saudi Pro League and King's Cup", countries: gcc, broadcaster: "Thmanyah", watch: [thmanyah], validFrom: "2025-08-01", validUntil: "2031-06-30",
               notes: "Free with ads in the Thmanyah app.",
               source: "https://enterpriseam.com/ksa/2026/03/01/srmgs-thmanyah-set-to-stream-saudi-football-across-mena-for-sar-2-3-bn/"),
     ]

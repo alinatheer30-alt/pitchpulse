@@ -111,7 +111,7 @@ enum ESPN {
 
     static func league(slug: String, name: String?, logo: URL?, season: Int? = nil) -> LeagueRef {
         let entry = LeagueCatalog.entry(slug)
-        return LeagueRef(id: leagueID(slug), name: name ?? entry?.name ?? slug, country: entry?.country,
+        return LeagueRef(id: leagueID(slug), name: entry?.name ?? name ?? slug, country: entry?.country,
                          logo: logo ?? LeagueCatalog.logo(slug), flag: nil, season: season, round: nil, slug: slug)
     }
 
@@ -144,6 +144,17 @@ enum ESPN {
         let lg = league(slug: slug, name: lj?.s("name"), logo: lj?.a("logos").first?.s("href").flatMap(URL.init(string:)), season: lj?.d("season")?.i("year"))
         if let logo = lg.logo { LeagueCatalog.rememberLogo(slug, logo) }
         return j.a("events").compactMap { fixture($0, league: lg) }
+    }
+
+    /// The all-competitions day feed: each event names its league by number inside `uid` ("s:600~l:700~e:…").
+    static func dayBoard(_ j: JDict) -> [Fixture] {
+        j.a("events").compactMap { e in
+            let feedID = e.s("uid")?.split(separator: "~").first { $0.hasPrefix("l:") }.flatMap { Int($0.dropFirst(2)) }
+            if let slug = feedID.flatMap(LeagueCatalog.slug(feedID:)) { return fixture(e, league: league(slug: slug, name: nil, logo: nil)) }
+            // A competition outside the catalogue: still shown, under the name the feed gives it.
+            let name = e.a("competitions").first?.s("altGameNote").flatMap { $0.isEmpty ? nil : $0 } ?? "Other matches"
+            return fixture(e, league: LeagueRef(id: leagueID("feed.\(feedID ?? 0)"), name: name))
+        }
     }
 
     static func schedule(_ j: JDict, slug: String) -> [Fixture] {

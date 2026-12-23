@@ -204,6 +204,7 @@ enum MatchAnalysis {
         if let c = me.corners, let oc = opp.corners, c - oc >= 4 { plus("Set-piece pressure", "\(n(c)) corners to \(n(oc))", 3) }
         // Defence
         if let oOn = opp.onTarget {
+            if let on = me.onTarget, on <= 2, me.goals == 0 { minus("Little threat", on == 0 ? "no shots on target" : "only \(n(on)) on target", 7) }
             if oOn <= 2 { plus("Kept them quiet", oOn == 0 ? "no shots on target allowed" : "only \(n(oOn)) on target allowed", 7) }
             if oOn >= 6 { minus("Gave up clear sights of goal", "\(n(oOn)) shots on target allowed", 7) }
         }
@@ -228,6 +229,18 @@ enum MatchAnalysis {
             let subGoals = mine.filter { $0.event.kind != "ownGoal" && $0.event.player.map { subs.contains($0.id) } == true }.count
             if subGoals > 0 { plus("Impact from the bench", "\(goalsText(subGoals)) by substitutes", 6) }
         }
+        // Thin on standout numbers? Add clear relative edges (at least 25% and 2 better than the opponent).
+        func edges(_ a: Side, _ b: Side) -> [(String, String, Double)] {
+            let items: [(String, Double?, Double?)] = [("accurate crosses", a.crossesOK, b.crossesOK), ("tackles won", a.tacklesWon, b.tacklesWon),
+                                                      ("interceptions", a.interceptions, b.interceptions), ("corners", a.corners, b.corners)]
+            return items.compactMap { name, x, y in
+                guard let x, let y, x - y >= 2, x >= y * 1.25 else { return nil }
+                return (name, "\(n(x)) to \(n(y))", (x - y) / max(x, 1))
+            }
+        }
+        if good.count < 2 { for e in edges(me, opp) { plus("More \(e.0)", e.1, e.2) } }
+        if bad.count < 2 { for e in edges(opp, me) where !(e.0 == "interceptions" || e.0 == "tackles won") || bad.isEmpty {
+            let mine = e.1.components(separatedBy: " to "); minus("Fewer \(e.0)", "\(mine[1]) to \(mine[0])", e.2) } }
         func top(_ x: [Insight]) -> [Insight] { Array(x.sorted { $0.weight != $1.weight ? $0.weight > $1.weight : $0.title < $1.title }.prefix(3)) }
         return TeamReport(team: team, strengths: top(good), weaknesses: top(bad))
     }

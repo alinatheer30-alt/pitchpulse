@@ -128,34 +128,49 @@ enum DiskCache {
 // MARK: - Typed endpoints (same API the screens and widgets use)
 
 extension APIClient {
-    /// All catalogue competitions for one local calendar day. ESPN dates are UTC-ish, so we ask
-    /// for the surrounding range and keep matches whose kick-off falls on the user's local day.
-    func fixtures(on date: Date, timeZone: TimeZone, force: Bool = false, slugs: [String]? = nil) async throws -> [Fixture] {
+    /// Every match on one local calendar day, in one or two requests. ESPN files matches by US Eastern
+    /// date, so a day elsewhere touches two of its days; matches are then kept by their real kick-off.
+    /// (Date *ranges* are rejected by the feed since December 2026, so none are used anywhere.)
+    func fixtures(on date: Date, timeZone: TimeZone, force: Bool = false) async throws -> [Fixture] {
         var cal = Calendar(identifier: .gregorian); cal.timeZone = timeZone
         let start = cal.startOfDay(for: date)
         let end = cal.date(byAdding: .day, value: 1, to: start)!
-        let range = "\(ESPN.ymd(start.addingTimeInterval(-86400)))-\(ESPN.ymd(end))"
-        let isToday = cal.isDateInToday(date)
-        let list = slugs ?? LeagueCatalog.all.map(\.slug)
-        let ttl: TimeInterval = isToday ? 30 : 600
-        let all = await Self.parallel(list, limit: 10) { slug -> [Fixture]? in
-            guard let j = try? await APIClient.shared.json("\(ESPN.site)/\(slug)/scoreboard?dates=\(range)&limit=200", ttl: ttl, force: force) else { return nil }
-            return ESPN.scoreboard(j, slug: slug)
+        let eastern = TimeZone(identifier: "America/New_York")!
+        let days = Array(Set([ESPN.ymd(start, tz: eastern), ESPN.ymd(end.addingTimeInterval(-1), tz: eastern)]))
+        let ttl: TimeInterval = cal.isDateInToday(date) ? 25 : 600
+        let all = await Self.parallel(days) { day -> [Fixture]? in
+            guard let j = try? await APIClient.shared.json("\(ESPN.site)/all/scoreboard?dates=\(day)&limit=500", ttl: ttl, force: force) else { return nil }
+            return ESPN.dayBoard(j)
         }
         TeamDirectory.shared.persist(); TeamColors.shared.persist()
-        // Every request failed (not just a quiet day) → report it instead of showing "no matches".
-        if all.allSatisfy({ $0 == nil }) { throw APIError.offline }
+        if all.contains(where: { $0 == nil }) { throw APIError.offline }
         var seen = Set<Int>()
         return all.compactMap { $0 }.flatMap { $0 }.filter { $0.kickoff >= start && $0.kickoff < end && seen.insert($0.id).inserted }
     }
 
-    /// Re-fetches only the competitions that have something live or about to start (cheap refresh).
+    /// Live refresh of a day. Skips the request when nothing is live or about to start.
     func refreshLive(_ current: [Fixture], on date: Date, timeZone: TimeZone) async throws -> [Fixture] {
-        let hot = Set(current.filter { $0.status.isLive || ($0.status.isScheduled && abs($0.kickoff.timeIntervalSinceNow) < 1200) }.compactMap(\.league.slug))
-        guard !hot.isEmpty else { return current }
-        let fresh = try await fixtures(on: date, timeZone: timeZone, force: true, slugs: Array(hot))
-        let byID = Dictionary(fresh.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        return current.map { byID[$0.id] ?? $0 }
+        guard current.contains(where: { $0.status.isLive || ($0.status.isScheduled && abs($0.kickoff.timeIntervalSinceNow) < 1200) }) else { return current }
+        return try await fixtures(on: date, timeZone: timeZone, force: true)
+    }
+
+    /// One competition's matches for whole calendar months ("202612"), the widest span the feed accepts.
+    private func monthFixtures(_ slug: String, from: Date, to: Date) async throws -> [Fixture] {
+        var months: [String] = []
+        var d = from
+        while d <= to.addingTimeInterval(31 * 86400), months.count < 14 {
+            let m = String(ESPN.ymd(d).prefix(6))
+            if m > String(ESPN.ymd(to).prefix(6)) { break }
+            if months.last != m { months.append(m) }
+            d = d.addingTimeInterval(20 * 86400)
+        }
+        let lists = await Self.parallel(months, limit: 4) { m -> [Fixture]? in
+            guard let j = try? await APIClient.shared.json("\(ESPN.site)/\(slug)/scoreboard?dates=\(m)&limit=300", ttl: 600) else { return nil }
+            return ESPN.scoreboard(j, slug: slug)
+        }
+        if lists.allSatisfy({ $0 == nil }) { throw APIError.offline }
+        var seen = Set<Int>()
+        return lists.compactMap { $0 }.flatMap { $0 }.filter { seen.insert($0.id).inserted }.sorted { $0.kickoff < $1.kickoff }
     }
 
     private func summary(_ id: Int, force: Bool) async throws -> JDict {
@@ -249,9 +264,7 @@ extension APIClient {
     func leagueUpcoming(_ id: Int, count: Int = 6) async throws -> [Fixture] {
         guard let slug = LeagueCatalog.slug(for: id) else { throw APIError.notFound }
         let now = Date()
-        let range = "\(ESPN.ymd(now))-\(ESPN.ymd(now.addingTimeInterval(45 * 86400)))"
-        let j = try await json("\(ESPN.site)/\(slug)/scoreboard?dates=\(range)&limit=300", ttl: 600)
-        return WidgetSchedule.selectUpcoming(ESPN.scoreboard(j, slug: slug), count: count)
+        return WidgetSchedule.selectUpcoming(try await monthFixtures(slug, from: now, to: now.addingTimeInterval(45 * 86400)), count: count)
     }
 
     func leagues() async throws -> [LeagueSummary] {
@@ -282,8 +295,7 @@ extension APIClient {
 
     func leagueFixtures(_ id: Int, from: Date, to: Date) async throws -> [Fixture] {
         guard let slug = LeagueCatalog.slug(for: id) else { throw APIError.notFound }
-        let j = try await json("\(ESPN.site)/\(slug)/scoreboard?dates=\(ESPN.ymd(from))-\(ESPN.ymd(to))&limit=300", ttl: 300)
-        return ESPN.scoreboard(j, slug: slug).sorted { $0.kickoff < $1.kickoff }
+        return try await monthFixtures(slug, from: from, to: to).filter { $0.kickoff >= from && $0.kickoff <= to }
     }
 
     // MARK: Players / search / news

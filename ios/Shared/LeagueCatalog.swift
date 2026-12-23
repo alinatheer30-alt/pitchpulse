@@ -41,6 +41,7 @@ enum LeagueCatalog {
         .init(slug: "bel.1", name: "Belgian Pro League", country: "Belgium", isCup: false),
         // Middle East & Asia
         .init(slug: "ksa.1", name: "Saudi Pro League", country: "Saudi Arabia", isCup: false),
+        .init(slug: "ksa.kings.cup", name: "King's Cup", country: "Saudi Arabia", isCup: true),
         .init(slug: "afc.champions", name: "AFC Champions League Elite", country: "Asia", isCup: true),
         .init(slug: "jpn.1", name: "J1 League", country: "Japan", isCup: false),
         .init(slug: "aus.1", name: "A-League", country: "Australia", isCup: false),
@@ -75,6 +76,65 @@ enum LeagueCatalog {
         .init(slug: "fifa.friendly", name: "International Friendlies", country: "World", isCup: true),
     ]
 
+    /// ESPN's numeric league ID (used by the all-competitions feed) and logo for each slug.
+    static let feed: [String: (id: Int, logo: String)] = [
+        "$s": (%s, "%s' % (l['id'], (d or g or [dict(href='')])[0]['href']))"; done[0m"),
+        "eng.1": (700, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/23.png"),
+        "eng.2": (3914, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/24.png"),
+        "eng.fa": (3918, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/40.png"),
+        "eng.league_cup": (3920, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/41.png"),
+        "esp.1": (740, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/15.png"),
+        "esp.2": (3921, "http://a.espncdn.com/i/leaguelogos/soccer/500/107.png"),
+        "esp.copa_del_rey": (3951, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/80.png"),
+        "ger.1": (720, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/10.png"),
+        "ger.2": (3927, "https://a.espncdn.com/i/leaguelogos/soccer/500/97.png"),
+        "ger.dfb_pokal": (3954, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2061.png"),
+        "ita.1": (730, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/12.png"),
+        "ita.2": (3931, "http://a.espncdn.com/i/leaguelogos/soccer/500/99.png"),
+        "ita.coppa_italia": (3956, "https://a.espncdn.com/i/leaguelogos/soccer/500/2192.png"),
+        "fra.1": (710, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/9.png"),
+        "fra.2": (3926, "http://a.espncdn.com/i/leaguelogos/soccer/500-dark/96.png"),
+        "fra.coupe_de_france": (3952, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/182.png"),
+        "por.1": (715, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/14.png"),
+        "ned.1": (725, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/11.png"),
+        "sco.1": (735, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/45.png"),
+        "tur.1": (3946, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/18.png"),
+        "bel.1": (3901, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/6.png"),
+        "ksa.1": (21231, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2488.png"),
+        "ksa.kings.cup": (22057, ""),
+        "afc.champions": (3902, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2200.png"),
+        "jpn.1": (750, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2199.png"),
+        "aus.1": (3906, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/1308.png"),
+        "usa.1": (770, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/19.png"),
+        "mex.1": (760, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/22.png"),
+        "bra.1": (630, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/85.png"),
+        "arg.1": (745, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/1.png"),
+        "conmebol.libertadores": (783, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/58.png"),
+        "concacaf.champions": (5699, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2298.png"),
+        "caf.champions": (2391, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2391.png"),
+        "uefa.champions": (775, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2.png"),
+        "uefa.europa": (776, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2310.png"),
+        "uefa.europa.conf": (20296, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/20296.png"),
+        "fifa.cwc": (5501, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/1932.png"),
+        "fifa.world": (606, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/4.png"),
+        "fifa.worldq.uefa": (786, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/67.png"),
+        "fifa.worldq.afc": (789, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/62.png"),
+        "fifa.worldq.caf": (790, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/63.png"),
+        "fifa.worldq.conmebol": (787, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/65.png"),
+        "fifa.worldq.concacaf": (788, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/64.png"),
+        "uefa.euro": (781, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/74.png"),
+        "uefa.euroq": (3947, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/56.png"),
+        "uefa.nations": (2395, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2395.png"),
+        "afc.asian.cup": (20219, "https://a.espncdn.com/combiner/i?img=/i/leaguelogos/soccer/500-dark/2243.png"),
+        "caf.nations": (3908, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/76.png"),
+        "conmebol.america": (780, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/83.png"),
+        "concacaf.gold": (4004, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/59.png"),
+        "concacaf.nations.league": (19267, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2406.png"),
+        "fifa.friendly": (3922, "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/53.png"),
+    ]
+    private static let slugByFeedID: [Int: String] = Dictionary(feed.map { ($0.value.id, $0.key) }, uniquingKeysWith: { a, _ in a })
+    static func slug(feedID: Int) -> String? { slugByFeedID[feedID] }
+
     static let featured = ["eng.1", "esp.1", "uefa.champions", "ita.1", "ger.1", "fra.1", "ksa.1", "uefa.europa", "uefa.europa.conf", "eng.2", "esp.2", "ger.2", "ita.2", "fra.2", "fifa.world", "uefa.nations"]
     static let international: Set<String> = ["fifa.world", "fifa.worldq.uefa", "fifa.worldq.afc", "fifa.worldq.caf", "fifa.worldq.conmebol", "fifa.worldq.concacaf", "uefa.euro", "uefa.euroq", "uefa.nations", "afc.asian.cup", "caf.nations", "conmebol.america", "concacaf.gold", "concacaf.nations.league", "fifa.friendly"]
     static let continentalClub = ["uefa.champions", "uefa.europa", "uefa.europa.conf", "afc.champions", "conmebol.libertadores", "concacaf.champions", "caf.champions", "fifa.cwc"]
@@ -96,7 +156,7 @@ enum LeagueCatalog {
     nonisolated(unsafe) private static var searched: [String: Entry] = [:]
     private static let lock = NSLock()
 
-    static func logo(_ slug: String) -> URL? { lock.lock(); defer { lock.unlock() }; return logos[slug] }
+    static func logo(_ slug: String) -> URL? { lock.lock(); defer { lock.unlock() }; return logos[slug] ?? feed[slug].flatMap { URL(string: $0.logo) } }
     static func rememberLogo(_ slug: String, _ url: URL) {
         lock.lock(); defer { lock.unlock() }
         guard logos[slug] != url else { return }
