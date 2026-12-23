@@ -1,0 +1,16 @@
+# Fast check on Linux: syntax of every Swift file, then the core code and all tests (UI needs the Mac build).
+name: Core tests
+on:
+  push:
+    branches: [main, linux-check]
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version
+      - name: Syntax of every file
+        run: find ios -name '*.swift' | xargs swiftc -frontend -parse
+      - name: Compile core and run tests
+        run: python3 ci/linux/prepare.py && cd linuxpkg && swift test 2>&1

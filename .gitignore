@@ -5,3 +5,4 @@ ios/PitchPulse.xcodeproj/
 ios/PitchPulse/Info.plist
 ios/Widgets/Info.plist
 *.log
+linuxpkg/
