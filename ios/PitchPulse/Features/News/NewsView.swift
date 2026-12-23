@@ -87,8 +87,8 @@ struct NewsView: View {
         HStack(spacing: 6) {
             Text(a.publisher).font(PP.F.micro).foregroundStyle(PP.C.text2)
             if let d = a.publishedAt { Text("· \(Fmt.relative(d))").font(PP.F.micro).foregroundStyle(PP.C.text3) }
-            if a.kind == "speculation" { Pill(text: "TRANSFER TALK", color: PP.C.yellow) }
-            if let t = a.matchedTopics?.first { Pill(text: t.uppercased(), color: PP.C.pulse) }
+            if a.kind == "speculation" { Pill(text: "Transfer talk", color: PP.C.yellow) }
+            if let t = a.matchedTopics?.first { Pill(text: t, color: PP.C.pulse) }
         }
     }
 }

@@ -110,7 +110,6 @@ struct Card<Content: View>: View {
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(PP.C.surface, in: RoundedRectangle(cornerRadius: PP.R.card, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: PP.R.card, style: .continuous).strokeBorder(PP.C.stroke))
     }
 }
 
@@ -121,7 +120,7 @@ struct SectionHeader: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title.uppercased()).font(PP.F.eyebrow).foregroundStyle(PP.C.text2).tracking(0.6)
+                Text(title).font(PP.F.title).foregroundStyle(PP.C.text)
                 if let subtitle { Text(subtitle).font(PP.F.caption).foregroundStyle(PP.C.text3) }
             }
             Spacer()
@@ -135,11 +134,7 @@ struct SectionHeader: View {
 
 struct ScreenBackground: View {
     var body: some View {
-        ZStack {
-            PP.C.bg
-            PP.pulseGlow.opacity(0.5)
-        }
-        .ignoresSafeArea()
+        PP.C.bg.ignoresSafeArea()
     }
 }
 
@@ -271,10 +266,10 @@ struct SegmentBar<T: Hashable>: View {
                         } label: {
                             Text(item.1)
                                 .font(.system(size: 14, weight: selected ? .bold : .semibold))
-                                .foregroundStyle(selected ? PP.C.pulseInk : PP.C.text2)
-                                .padding(.horizontal, 14).frame(height: 34)
-                                .background {
-                                    if selected { Capsule().fill(PP.C.pulse).matchedGeometryEffect(id: "seg", in: ns) }
+                                .foregroundStyle(selected ? PP.C.text : PP.C.text2)
+                                .padding(.horizontal, 8).frame(height: 40)
+                                .overlay(alignment: .bottom) {
+                                    if selected { Capsule().fill(PP.C.pulse).frame(height: 3).matchedGeometryEffect(id: "seg", in: ns) }
                                 }
                         }
                         .buttonStyle(.plain)

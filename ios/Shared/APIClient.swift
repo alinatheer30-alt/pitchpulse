@@ -142,7 +142,7 @@ extension APIClient {
             guard let j = try? await APIClient.shared.json("\(ESPN.site)/\(slug)/scoreboard?dates=\(range)&limit=200", ttl: ttl, force: force) else { return nil }
             return ESPN.scoreboard(j, slug: slug)
         }
-        TeamDirectory.shared.persist()
+        TeamDirectory.shared.persist(); TeamColors.shared.persist()
         // Every request failed (not just a quiet day) → report it instead of showing "no matches".
         if all.allSatisfy({ $0 == nil }) { throw APIError.offline }
         var seen = Set<Int>()
@@ -220,7 +220,7 @@ extension APIClient {
         let slugs = await competitionSlugs(team: id)
         let all = await schedule(team: id, slugs: slugs, upcoming: true)
         let picked = WidgetSchedule.selectUpcoming(all, count: count)
-        TeamDirectory.shared.persist()
+        TeamDirectory.shared.persist(); TeamColors.shared.persist()
         return picked
     }
 
@@ -267,7 +267,7 @@ extension APIClient {
     func leagueTeams(id: Int) async throws -> [SearchTeam] {
         guard let slug = LeagueCatalog.slug(for: id) else { return [] }
         let t = try await leagueTeams(slug)
-        TeamDirectory.shared.persist()
+        TeamDirectory.shared.persist(); TeamColors.shared.persist()
         return t
     }
 
@@ -291,7 +291,7 @@ extension APIClient {
     func player(_ id: Int, season: Int? = nil) async throws -> PlayerDetail {
         let j = try await json("\(ESPN.web)/common/v3/sports/soccer/athletes/\(id)", ttl: 3600)
         guard let p = ESPN.player(j) else { throw APIError.notFound }
-        TeamDirectory.shared.persist()
+        TeamDirectory.shared.persist(); TeamColors.shared.persist()
         return p
     }
 
@@ -300,7 +300,7 @@ extension APIClient {
         var j = (try? await json("\(ESPN.web)/search/v2?query=\(enc)&limit=40", ttl: 3600)) ?? [:]
         j["_query"] = q
         let r = ESPN.search(j)
-        TeamDirectory.shared.persist()
+        TeamDirectory.shared.persist(); TeamColors.shared.persist()
         return r
     }
 

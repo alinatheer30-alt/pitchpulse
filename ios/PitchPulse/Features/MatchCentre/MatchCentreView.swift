@@ -28,10 +28,11 @@ final class MatchCentreModel {
 }
 
 enum MatchTab: Hashable {
-    case overview, timeline, lineups, stats, table, h2h, odds, tv, commentary
+    case overview, analysis, timeline, lineups, stats, table, h2h, odds, tv, commentary
     var title: String {
         switch self {
         case .overview: return "Overview"
+        case .analysis: return "Analysis"
         case .timeline: return "Timeline"
         case .lineups: return "Line-ups"
         case .stats: return "Stats"
@@ -54,11 +55,15 @@ struct MatchCentreView: View {
     init(fixtureID: Int) {
         self.fixtureID = fixtureID
         _vm = State(initialValue: MatchCentreModel(id: fixtureID))
+        #if DEBUG
+        if let t = DebugLaunch.matchTab { _tab = State(initialValue: t) }
+        #endif
     }
 
     private var tabs: [MatchTab] {
         var t: [MatchTab] = [.overview]
         if let c = vm.core {
+            t.append(.analysis)
             if !c.events.isEmpty || !c.fixture.status.isScheduled { t.append(.timeline) }
             t.append(.lineups)
             if !c.statistics.isEmpty { t.append(.stats) }
@@ -80,6 +85,12 @@ struct MatchCentreView: View {
                     LazyVStack(alignment: .leading, spacing: PP.S.lg, pinnedViews: [.sectionHeaders]) {
                         MatchHeader(core: core)
                             .padding(.horizontal, PP.S.lg)
+                        if tab != .analysis, !core.fixture.status.isDisrupted {
+                            Button { withAnimation { tab = .analysis } } label: {
+                                Label(core.fixture.status.isScheduled ? "Predict this match" : "Analyse this match", systemImage: "waveform.path.ecg")
+                            }
+                            .buttonStyle(PrimaryButtonStyle()).padding(.horizontal, PP.S.lg)
+                        }
                         if core.stale == true { StaleBanner().padding(.horizontal, PP.S.lg) }
                         Section {
                             tabContent(core).padding(.horizontal, PP.S.lg).padding(.bottom, 40)
@@ -88,7 +99,7 @@ struct MatchCentreView: View {
                         } header: {
                             SegmentBar(items: tabs.map { ($0, $0.title) }, selection: $tab)
                                 .padding(.vertical, 8)
-                                .background(.ultraThinMaterial.opacity(0.9))
+                                .background(PP.C.bg)
                         }
                     }
                 }
@@ -134,6 +145,7 @@ struct MatchCentreView: View {
     @ViewBuilder private func tabContent(_ core: MatchCentre) -> some View {
         switch tab {
         case .overview: OverviewTab(core: core, extras: vm.extras, openTab: { tab = $0 })
+        case .analysis: AnalysisTab(core: core)
         case .timeline: TimelineTab(core: core)
         case .lineups: LineupsTab(core: core, onPlayer: { model.open(.player($0)) }, onRating: { playerSheet = $0 })
         case .stats: StatsTab(core: core)

@@ -12,37 +12,12 @@ struct OverviewTab: View {
     var body: some View {
         let f = core.fixture
         VStack(alignment: .leading, spacing: PP.S.lg) {
-            if let b = extras?.broadcast { tvSummary(b) }
+            if let b = extras?.broadcast { WatchCard(info: b) { openTab(.tv) } }
             factsCard(f)
             if let e = extras, !e.form.home.isEmpty || !e.form.away.isEmpty { formCard(f, e) }
             if let e = extras, !e.injuries.isEmpty { injuriesCard(f, e) }
             if extras == nil { Skeleton(height: 120) }
         }
-    }
-
-    private func tvSummary(_ b: BroadcastInfo) -> some View {
-        Button { openTab(.tv) } label: {
-            Card {
-                HStack(spacing: 12) {
-                    Image(systemName: "tv.fill").foregroundStyle(b.summary == "confirmed" ? PP.C.pulse : PP.C.text2)
-                    VStack(alignment: .leading, spacing: 2) {
-                        switch b.summary {
-                        case "confirmed":
-                            Text(b.confirmed.stations.compactMap(\.name).joined(separator: " · ")).font(PP.F.headline).foregroundStyle(PP.C.text)
-                            Text("Confirmed for this match · \(countryName(b.country))").font(PP.F.caption).foregroundStyle(PP.C.win)
-                        case "rightsOnly":
-                            Text(b.competitionRights.map(\.broadcaster).joined(separator: " · ")).font(PP.F.headline).foregroundStyle(PP.C.text)
-                            Text("Competition rights holder · not confirmed for this match").font(PP.F.caption).foregroundStyle(PP.C.yellow)
-                        default:
-                            Text("No verified TV info").font(PP.F.headline).foregroundStyle(PP.C.text)
-                            Text("for \(countryName(b.country))").font(PP.F.caption).foregroundStyle(PP.C.text3)
-                        }
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(PP.C.text3)
-                }
-            }
-        }.buttonStyle(PressableStyle())
     }
 
     private func factsCard(_ f: Fixture) -> some View {
@@ -83,7 +58,7 @@ struct OverviewTab: View {
     private func formCard(_ f: Fixture, _ e: MatchExtras) -> some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                Text("FORM").font(PP.F.eyebrow).foregroundStyle(PP.C.text3)
+                Text("Form").font(PP.F.eyebrow).foregroundStyle(PP.C.text3)
                 formLine(f.home, e.form.home)
                 formLine(f.away, e.form.away)
             }
@@ -101,7 +76,7 @@ struct OverviewTab: View {
     private func injuriesCard(_ f: Fixture, _ e: MatchExtras) -> some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                Text("INJURIES & SUSPENSIONS").font(PP.F.eyebrow).foregroundStyle(PP.C.text3)
+                Text("Injuries and suspensions").font(PP.F.eyebrow).foregroundStyle(PP.C.text3)
                 ForEach(e.injuries, id: \.player.id) { i in
                     Button { model.open(.player(i.player.id)) } label: {
                         HStack(spacing: 10) {
@@ -270,17 +245,18 @@ struct EventIcon: View {
 
 struct StatsTab: View {
     let core: MatchCentre
+    private var colors: (home: RGB, away: RGB) { TeamColors.shared.pair(home: core.fixture.home.id, away: core.fixture.away.id) }
     var body: some View {
         let f = core.fixture
         Card {
             VStack(spacing: 18) {
                 HStack {
                     Crest(url: f.home.logo, name: f.home.name, size: 24); Spacer()
-                    Text("TEAM STATS").font(PP.F.eyebrow).foregroundStyle(PP.C.text3); Spacer()
+                    Text("Team stats").font(PP.F.eyebrow).foregroundStyle(PP.C.text3); Spacer()
                     Crest(url: f.away.logo, name: f.away.name, size: 24)
                 }
-                if let poss = core.statistics.first(where: { $0.type == "Ball Possession" }) { PossessionBar(home: poss.home.numeric, away: poss.away.numeric) }
-                ForEach(core.statistics.filter { $0.type != "Ball Possession" }) { s in StatBar(stat: s) }
+                if let poss = core.statistics.first(where: { $0.type == "Ball Possession" }) { PossessionBar(home: poss.home.numeric, away: poss.away.numeric, colors: colors) }
+                ForEach(core.statistics.filter { $0.type != "Ball Possession" }) { s in StatBar(stat: s, colors: colors) }
             }
         }
     }
@@ -288,6 +264,7 @@ struct StatsTab: View {
 
 struct PossessionBar: View {
     let home: Double; let away: Double
+    let colors: (home: RGB, away: RGB)
     @State private var shown = false
     var body: some View {
         VStack(spacing: 6) {
@@ -295,10 +272,10 @@ struct PossessionBar: View {
             GeometryReader { g in
                 let total = max(home + away, 1)
                 HStack(spacing: 3) {
-                    Capsule().fill(PP.C.pulse).frame(width: shown ? g.size.width * home / total : g.size.width / 2)
-                        .overlay(alignment: .leading) { Text("\(Int(home))%").font(.system(size: 12, weight: .heavy, design: .rounded)).foregroundStyle(PP.C.pulseInk).padding(.leading, 10) }
-                    Capsule().fill(PP.C.blue.opacity(0.85))
-                        .overlay(alignment: .trailing) { Text("\(Int(away))%").font(.system(size: 12, weight: .heavy, design: .rounded)).foregroundStyle(.white).padding(.trailing, 10) }
+                    Capsule().fill(colors.home.bar).frame(width: shown ? g.size.width * home / total : g.size.width / 2)
+                        .overlay(alignment: .leading) { Text("\(Int(home))%").font(.system(size: 12, weight: .heavy, design: .rounded)).foregroundStyle(.black.opacity(0.85)).padding(.leading, 10) }
+                    Capsule().fill(colors.away.bar)
+                        .overlay(alignment: .trailing) { Text("\(Int(away))%").font(.system(size: 12, weight: .heavy, design: .rounded)).foregroundStyle(.black.opacity(0.85)).padding(.trailing, 10) }
                 }
             }
             .frame(height: 26)
@@ -309,6 +286,7 @@ struct PossessionBar: View {
 
 struct StatBar: View {
     let stat: TeamStat
+    let colors: (home: RGB, away: RGB)
     @State private var shown = false
     var body: some View {
         let h = stat.home.numeric, a = stat.away.numeric, total = max(h + a, 0.0001)
@@ -322,11 +300,11 @@ struct StatBar: View {
             }
             HStack(spacing: 4) {
                 GeometryReader { g in
-                    Capsule().fill(h >= a ? PP.C.pulse : PP.C.surfaceHi)
+                    Capsule().fill(h >= a ? colors.home.bar : PP.C.surfaceHi)
                         .frame(width: shown ? g.size.width * h / total : 0).frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 GeometryReader { g in
-                    Capsule().fill(a >= h ? PP.C.blue : PP.C.surfaceHi)
+                    Capsule().fill(a >= h ? colors.away.bar : PP.C.surfaceHi)
                         .frame(width: shown ? g.size.width * a / total : 0)
                 }
             }
@@ -530,8 +508,9 @@ struct BroadcastTab: View {
                         }
                         ForEach(info.competitionRights) { r in
                             VStack(alignment: .leading, spacing: 4) {
-                                HStack { Text(r.broadcaster).font(PP.F.callout.weight(.bold)); if r.exclusive { Pill(text: "EXCLUSIVE") } }
-                                if !r.streaming.isEmpty { Text("Streaming: \(r.streaming.joined(separator: ", "))").font(PP.F.caption).foregroundStyle(PP.C.text2) }
+                                HStack { Text(r.broadcaster).font(PP.F.callout.weight(.bold)); if r.exclusive { Pill(text: "Exclusive") } }
+                                ForEach(r.watch) { w in Link(destination: w.url) { Label("Open \(w.name)", systemImage: "play.fill").font(PP.F.callout.weight(.bold)) }.tint(PP.C.pulse) }
+                                if let n = r.notes { Text(n).font(PP.F.caption).foregroundStyle(PP.C.text2) }
                                 Text("Rights until \(r.validUntil)").font(PP.F.caption).foregroundStyle(PP.C.text3)
                                 Button("Source") { safari = r.source }.font(PP.F.caption.weight(.semibold))
                             }
@@ -605,13 +584,12 @@ struct PlayerMatchSheet: View {
                     Spacer()
                     if let r = perf?.rating { RatingBadge(rating: r).scaleEffect(1.5) }
                 }
+                if perf?.rating != nil { Text("PitchPulse rating: our own score from goals, assists, shots, fouls, cards, saves and goals conceded.").font(PP.F.caption).foregroundStyle(PP.C.text2) }
                 if let p = perf {
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                        // Only stats the feed supplies, so no rows of dashes.
                         tile("Goals", p.goals); tile("Assists", p.assists); tile("Shots", p.shots?.total)
-                        tile("On target", p.shots?.on); tile("Passes", p.passes?.total); tile("Key passes", p.passes?.key)
-                        tile("Accurate passes", p.passes?.accuracy?.value)
-                        tile("Tackles", p.tackles?.total); tile("Interceptions", p.tackles?.interceptions)
-                        tile("Duels won", p.duels?.won); tile("Dribbles", p.dribbles?.success); tile("Fouls", p.fouls?.committed)
+                        tile("On target", p.shots?.on); tile("Fouls", p.fouls?.committed); tile("Fouls won", p.fouls?.drawn)
                         if p.saves != nil { tile("Saves", p.saves) }
                     }
                 } else if let error {

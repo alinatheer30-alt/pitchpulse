@@ -192,6 +192,8 @@ struct TeamStat: Codable, Hashable, Identifiable, Sendable {
     let type: String
     let home: StatValue
     let away: StatValue
+    /// Feed field name, e.g. "shotsOnTarget".
+    var key: String? = nil
 }
 
 /// Int that may arrive as a string.
@@ -234,6 +236,8 @@ struct MatchPlayer: Codable, Hashable, Identifiable, Sendable {
     var fouls: FoulStats?
     var cards: CardStats?
     var offsides: Int?
+    var ownGoals: Int?
+    var appeared: Bool?
 }
 
 struct MatchCentre: Codable, Sendable {
@@ -306,6 +310,13 @@ struct TVStation: Codable, Hashable, Sendable, Identifiable {
     var type: String?
     var country: String?
 }
+/// Official service that streams a competition. Opens its app if installed, otherwise its site.
+struct WatchLink: Codable, Hashable, Sendable, Identifiable {
+    var id: String { name }
+    let name: String
+    let url: URL
+    var free: Bool
+}
 struct RightsEntry: Codable, Hashable, Sendable, Identifiable {
     var id: String { broadcaster + competition }
     let competition: String
@@ -316,6 +327,7 @@ struct RightsEntry: Codable, Hashable, Sendable, Identifiable {
     let validUntil: String
     var notes: String?
     let source: URL
+    var watch: [WatchLink] = []
 }
 struct ConfirmedBroadcast: Codable, Hashable, Sendable { var source: String?; let checked: Bool; let stations: [TVStation] }
 struct BroadcastInfo: Codable, Hashable, Sendable {

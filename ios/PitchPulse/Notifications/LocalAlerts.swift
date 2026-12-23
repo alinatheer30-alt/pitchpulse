@@ -19,6 +19,8 @@ final class LocalAlerts {
     private var foregroundTask: Task<Void, Never>?
     private let sentKey = "pp.alerts.sent.v1"
     private let phaseKey = "pp.alerts.phase.v1"
+    private let ratingKey = "pp.alerts.rating.v1"
+    private func anyTracked(_ p: Preferences) -> Bool { p.players.contains { $0.alerts.contains(.ratingChanges) } }
 
     // MARK: Permission
 
@@ -68,6 +70,7 @@ final class LocalAlerts {
     // MARK: Kick-off schedule
 
     func reschedule(prefs: Preferences) async {
+        await refreshStatus()
         guard authorized else { return }
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix("ko-") }
@@ -81,7 +84,8 @@ final class LocalAlerts {
             for f in fixtures where f.status.isScheduled && f.kickoff > .now && seen.insert(f.id).inserted {
                 let c = UNMutableNotificationContent()
                 c.title = "Kick-off"
-                c.body = "\(f.home.name) v \(f.away.name) · \(f.league.name)"
+                let watch = Broadcasts.rightsFor(slug: f.league.slug, country: prefs.broadcastCountry, on: f.kickoff).first
+                c.body = "\(f.home.name) v \(f.away.name) · \(f.league.name)" + (watch.map { " · \($0.watch.first?.name ?? $0.broadcaster)" } ?? "")
                 c.sound = .default
                 c.threadIdentifier = "fixture-\(f.id)"
                 c.userInfo = ["fixtureId": f.id]
@@ -97,6 +101,8 @@ final class LocalAlerts {
     // MARK: Live checks
 
     func checkLive() async {
+        // Read permission every time: in a background launch no screen has loaded it yet.
+        await refreshStatus()
         guard authorized else { return }
         let prefs = AppModel.shared.prefs
         let followedTeams = Dictionary(prefs.teams.map { ($0.id, $0.alerts) }, uniquingKeysWith: { a, _ in a })
@@ -116,6 +122,7 @@ final class LocalAlerts {
         var anyLive = false
         var sent = Set(AppGroup.defaults.stringArray(forKey: sentKey) ?? [])
         var phases = AppGroup.defaults.dictionary(forKey: phaseKey) as? [String: String] ?? [:]
+        var ratings = anyTracked(prefs) ? AppGroup.defaults.dictionary(forKey: ratingKey) as? [String: Double] ?? [:] : [:]
         // Keep following matches we were already tracking until we've seen them finish
         // (finished matches drop out of "upcoming", but the full-time alert still has to fire).
         let done: Set<String> = ["fullTime", "afterExtraTime", "afterPenalties", "postponed", "cancelled", "abandoned", "done"]
@@ -157,6 +164,18 @@ final class LocalAlerts {
                 for p in l.startXI where playerWants(p.id, .startingXI) { post("xi-\(p.id)", "\(p.name) starts", "\(fx.home.name) v \(fx.away.name)") }
             }
 
+            // Followed players' PitchPulse ratings
+            for p in mc.players {
+                guard let r = p.rating else { continue }
+                let text = String(format: "%.1f", r)
+                if fx.status.isFinished, playerWants(p.id, .finalRating) { post("rt-\(p.id)", "\(p.name): \(text)", "PitchPulse rating · \(score)") }
+                else if fx.status.isLive, playerWants(p.id, .ratingChanges) {
+                    let key = "\(fx.id):\(p.id)"
+                    if let old = ratings[key], abs(old - r) >= 0.5 { post("rc-\(p.id)-\(text)", "\(p.name) \(r > old ? "up" : "down") to \(text)", "PitchPulse rating · \(score)"); ratings[key] = r }
+                    else if ratings[key] == nil { ratings[key] = r }
+                }
+            }
+
             // Events
             for e in mc.events {
                 let team = e.teamId == fx.home.id ? fx.home.name : fx.away.name
@@ -187,6 +206,8 @@ final class LocalAlerts {
         if sent.count > 3000 { sent = Set(sent.suffix(1500)) }
         AppGroup.defaults.set(Array(sent), forKey: sentKey)
         AppGroup.defaults.set(phases, forKey: phaseKey)
+        if ratings.count > 300 { ratings.removeAll() }
+        AppGroup.defaults.set(ratings, forKey: ratingKey)
         LocalAlerts.scheduleBackgroundRefresh(soon: anyLive || !candidates.isEmpty)
     }
 }

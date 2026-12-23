@@ -97,6 +97,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         LocalAlerts.registerBackgroundTask()
+        #if DEBUG
+        DebugLaunch.apply()
+        #endif
         configureAppearance()
         return true
     }

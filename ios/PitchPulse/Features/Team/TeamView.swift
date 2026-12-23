@@ -93,7 +93,7 @@ struct TeamView: View {
                                     Crest(url: f.league.logo, size: 12)
                                     Text("\(Fmt.day(f.kickoff, tz: model.prefs.timeZone)) · \(f.league.name)").font(PP.F.micro).foregroundStyle(PP.C.text3)
                                     Spacer()
-                                    Text(f.isHome(teamID) ? "HOME" : "AWAY").font(PP.F.micro).foregroundStyle(PP.C.text3)
+                                    Text(f.isHome(teamID) ? "Home" : "Away").font(PP.F.micro).foregroundStyle(PP.C.text3)
                                 }
                                 .padding([.top, .horizontal], PP.S.md)
                                 MatchRow(fixture: f, highlight: [teamID])

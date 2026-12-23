@@ -97,7 +97,7 @@ struct HomeView: View {
                 SectionHeader(title: "My Club", subtitle: club.name, action: ("Club page", { model.open(.team(club.id)) }))
                 if let next = vm.myClubNext.first {
                     NavigationLink(value: Route.match(next.id)) {
-                        HeroMatchCard(fixture: next, label: next.status.isLive ? nil : "NEXT")
+                        HeroMatchCard(fixture: next, label: next.status.isLive ? nil : "Next")
                     }.buttonStyle(PressableStyle())
                     if vm.myClubNext.count > 1 {
                         Card(padding: 0) {
@@ -114,7 +114,7 @@ struct HomeView: View {
                 if let last = vm.myClubRecent {
                     NavigationLink(value: Route.match(last.id)) {
                         Card(padding: 0) { VStack(alignment: .leading, spacing: 0) {
-                            Text("LAST RESULT").font(PP.F.eyebrow).foregroundStyle(PP.C.text3).padding([.top, .horizontal], PP.S.md)
+                            Text("Last result").font(PP.F.eyebrow).foregroundStyle(PP.C.text3).padding([.top, .horizontal], PP.S.md)
                             MatchRow(fixture: last, highlight: [club.id])
                         } }
                     }.buttonStyle(.plain)
@@ -151,7 +151,7 @@ struct HomeView: View {
         let mine = vm.today.filter { $0.involves(followed) }
         if !mine.isEmpty {
             VStack(alignment: .leading, spacing: PP.S.md) {
-                SectionHeader(title: "Today · Your teams")
+                SectionHeader(title: "Your teams today")
                 Card(padding: 0) {
                     VStack(spacing: 0) {
                         ForEach(mine) { f in

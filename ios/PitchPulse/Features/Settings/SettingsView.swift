@@ -105,6 +105,7 @@ struct SettingsView: View {
                 LabeledContent("Scores & stats", value: "ESPN public feeds (free)")
                 LabeledContent("News", value: "ESPN · BBC Sport · The Guardian")
                 LabeledContent("TV listings", value: "Curated rights with sources")
+                LabeledContent("Player ratings", value: "PitchPulse, from match stats")
                 LabeledContent("Weather", value: "Open-Meteo")
                 LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
             }

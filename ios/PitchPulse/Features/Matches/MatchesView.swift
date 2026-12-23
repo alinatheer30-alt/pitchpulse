@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Competition ordering for the scores list (followed leagues always come first).
 enum LeaguePriority {
-    static let ids: [Int] = [1, 2, 4, 39, 140, 135, 78, 61, 3, 848, 5, 307, 9, 6, 7, 40, 141, 136, 79, 62]
+    static let ids: [Int] = LeagueCatalog.featured.map(ESPN.leagueID)
     static func rank(_ id: Int) -> Int { ids.firstIndex(of: id) ?? 1000 }
 }
 
@@ -161,7 +161,7 @@ struct MatchesView: View {
                     }
                     Spacer()
                     let liveCount = fixtures.filter(\.status.isLive).count
-                    if liveCount > 0 { Pill(text: "\(liveCount) LIVE", color: PP.C.live) }
+                    if liveCount > 0 { Pill(text: "\(liveCount) live", color: PP.C.live) }
                     Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold)).foregroundStyle(PP.C.text3)
                         .rotationEffect(.degrees(isCollapsed ? -90 : 0))
                 }
@@ -182,7 +182,6 @@ struct MatchesView: View {
             }
         }
         .background(PP.C.surface, in: RoundedRectangle(cornerRadius: PP.R.card, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: PP.R.card, style: .continuous).strokeBorder(PP.C.stroke))
     }
 }
 
@@ -222,8 +221,8 @@ struct DateStrip: View {
 
     private func weekday(_ d: Date) -> String {
         var cal = Calendar.current; cal.timeZone = tz
-        if cal.isDateInToday(d) { return "TODAY" }
-        let f = DateFormatter(); f.timeZone = tz; f.dateFormat = "EEE"; return f.string(from: d).uppercased()
+        if cal.isDateInToday(d) { return "Today" }
+        let f = DateFormatter(); f.timeZone = tz; f.dateFormat = "EEE"; return f.string(from: d)
     }
     private func dayNum(_ d: Date) -> String {
         let f = DateFormatter(); f.timeZone = tz; f.dateFormat = "d"; return f.string(from: d)

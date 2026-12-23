@@ -1,7 +1,7 @@
 import SwiftUI
 
 // PitchPulse design system.
-// Identity: floodlit night pitch — ink-black surfaces with a cool blue cast, one signature
+// Identity: the app icon's night navy, club colours on every match, scoreboard numerals, one signature
 // "Pulse" lime used sparingly for brand + focus, and a separate live red that only ever means LIVE.
 
 extension Color {
@@ -16,16 +16,16 @@ extension Color {
 
 enum PP {
     enum C {
-        static let bg = Color(hex: 0x07090D)
-        static let bgRaised = Color(hex: 0x0C1017)
-        static let surface = Color(hex: 0x121720)
-        static let surfaceHi = Color(hex: 0x1A202B)
+        static let bg = Color(hex: 0x0B1220)
+        static let bgRaised = Color(hex: 0x101A2B)
+        static let surface = Color(hex: 0x152034)
+        static let surfaceHi = Color(hex: 0x213049)
         static let stroke = Color.white.opacity(0.07)
         static let strokeHi = Color.white.opacity(0.12)
 
         static let text = Color(hex: 0xF2F4F7)
-        static let text2 = Color(hex: 0x9BA4B1)
-        static let text3 = Color(hex: 0x5E6774)
+        static let text2 = Color(hex: 0xAEBBD0)
+        static let text3 = Color(hex: 0x8291AB)
 
         static let pulse = Color(hex: 0xC6F432)      // brand accent
         static let pulseInk = Color(hex: 0x0A0D05)   // text on pulse
@@ -53,18 +53,18 @@ enum PP {
     }
 
     enum S { static let xs: CGFloat = 4, sm: CGFloat = 8, md: CGFloat = 12, lg: CGFloat = 16, xl: CGFloat = 20, xxl: CGFloat = 28 }
-    enum R { static let chip: CGFloat = 10, card: CGFloat = 20, hero: CGFloat = 28, small: CGFloat = 8 }
+    enum R { static let chip: CGFloat = 10, card: CGFloat = 14, hero: CGFloat = 18, small: CGFloat = 8 }
 
     enum F {
         static func display(_ size: CGFloat, _ weight: Font.Weight = .bold) -> Font { .system(size: size, weight: weight, design: .default) }
-        static func score(_ size: CGFloat) -> Font { .system(size: size, weight: .heavy, design: .rounded).monospacedDigit() }
+        static func score(_ size: CGFloat) -> Font { .system(size: size * 1.12, weight: .heavy).width(.compressed).monospacedDigit() }
         static let title = Font.system(size: 22, weight: .bold)
         static let headline = Font.system(size: 16, weight: .semibold)
         static let body = Font.system(size: 15, weight: .regular)
         static let callout = Font.system(size: 14, weight: .medium)
         static let caption = Font.system(size: 12, weight: .medium)
         static let micro = Font.system(size: 10.5, weight: .semibold)
-        static let eyebrow = Font.system(size: 11, weight: .bold).width(.expanded)
+        static let eyebrow = Font.system(size: 13, weight: .semibold)
     }
 
     static let heroGradient = LinearGradient(colors: [Color(hex: 0x1A2230), Color(hex: 0x0B0F15)], startPoint: .topLeading, endPoint: .bottomTrailing)

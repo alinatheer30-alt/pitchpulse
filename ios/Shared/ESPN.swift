@@ -104,6 +104,7 @@ enum ESPN {
 
     static func team(_ t: JDict?, winner: Bool? = nil) -> TeamRef? {
         guard let t, let id = t.i("id") else { return nil }
+        TeamColors.shared.record(id, t.s("color"), t.s("alternateColor"))
         let logo = t.s("logo").flatMap(URL.init(string:)) ?? t.a("logos").first?.s("href").flatMap(URL.init(string:)) ?? teamLogo(id)
         return TeamRef(id: id, name: t.s("displayName") ?? t.s("name") ?? "Team \(id)", logo: logo, winner: winner)
     }
@@ -171,11 +172,11 @@ enum ESPN {
         var subbedIn = Set<Int>()
         for r in rosters { for p in r.a("roster") where p.b("subbedIn") == true { if let id = p.d("athlete")?.i("id") { subbedIn.insert(id) } } }
 
-        return MatchCentre(stale: false, fixture: fx,
+        return PlayerRatings.apply(to: MatchCentre(stale: false, fixture: fx,
                            events: events(j.a("keyEvents"), subbedIn: subbedIn),
                            lineups: rosters.compactMap(lineup),
                            statistics: teamStats(j.d("boxscore"), homeID: fx.home.id),
-                           players: matchPlayers(rosters))
+                           players: matchPlayers(rosters)))
     }
 
     static func events(_ raw: [JDict], subbedIn: Set<Int>) -> [MatchEvent] {
@@ -299,7 +300,9 @@ enum ESPN {
                                    shots: ShotStats(total: st["totalShots"], on: st["shotsOnTarget"]),
                                    passes: nil, tackles: nil, duels: nil, dribbles: nil,
                                    fouls: FoulStats(drawn: st["foulsSuffered"], committed: st["foulsCommitted"]),
-                                   cards: CardStats(yellow: st["yellowCards"], red: st["redCards"]), offsides: st["offsides"])
+                                   cards: CardStats(yellow: st["yellowCards"], red: st["redCards"]), offsides: st["offsides"],
+                                   ownGoals: st["ownGoals"],
+                                   appeared: p.b("starter") == true || p.b("subbedIn") == true || (st["subIns"] ?? 0) > 0)
             }
         }
     }
@@ -310,15 +313,28 @@ enum ESPN {
         let home = teams.first { $0.d("team")?.i("id") == homeID } ?? teams[0]
         let away = teams.first { $0.d("team")?.i("id") != homeID } ?? teams[1]
         let awayByName = Dictionary(away.a("statistics").compactMap { s in s.s("name").map { ($0, s) } }, uniquingKeysWith: { a, _ in a })
-        func value(_ s: JDict?) -> StatValue {
-            guard let v = s?.s("displayValue") else { return .none }
-            return Double(v.replacingOccurrences(of: "%", with: "")).map { .number($0) } ?? .text(v)
+        let homeByName = Dictionary(home.a("statistics").compactMap { s in s.s("name").map { ($0, s) } }, uniquingKeysWith: { a, _ in a })
+        func num(_ d: [String: JDict], _ k: String) -> Double? { d[k]?.s("displayValue").flatMap { Double($0.replacingOccurrences(of: "%", with: "")) } }
+        func value(_ d: [String: JDict], _ k: String) -> StatValue { num(d, k).map { .number($0) } ?? .none }
+        // The feed rounds percentages to one decimal (0.9), so accuracy is worked out from the counts.
+        func pct(_ d: [String: JDict], _ ok: String, _ all: String) -> StatValue {
+            guard let a = num(d, ok), let b = num(d, all), b > 0 else { return .none }
+            return .text("\(Int((a / b * 100).rounded()))%")
         }
-        return home.a("statistics").compactMap { s in
-            guard let name = s.s("name") else { return nil }
-            let label = name == "possessionPct" ? "Ball Possession" : (s.s("label") ?? name)
-            return TeamStat(type: label, home: value(s), away: value(awayByName[name]))
+        let plain: [(String, String)] = [
+            ("possessionPct", "Ball Possession"), ("totalShots", "Shots"), ("shotsOnTarget", "Shots on target"), ("blockedShots", "Blocked shots"),
+            ("wonCorners", "Corners"), ("saves", "Saves"), ("offsides", "Offsides"), ("totalPasses", "Passes"), ("accuratePasses", "Accurate passes"),
+            ("totalCrosses", "Crosses"), ("accurateCrosses", "Accurate crosses"), ("accurateLongBalls", "Accurate long balls"),
+            ("effectiveTackles", "Tackles won"), ("interceptions", "Interceptions"), ("totalClearance", "Clearances"),
+            ("foulsCommitted", "Fouls"), ("yellowCards", "Yellow cards"), ("redCards", "Red cards")]
+        var out: [TeamStat] = []
+        for (k, label) in plain where homeByName[k] != nil || awayByName[k] != nil {
+            out.append(TeamStat(type: label, home: value(homeByName, k), away: value(awayByName, k), key: k))
+            if k == "accuratePasses", homeByName["totalPasses"] != nil {
+                out.append(TeamStat(type: "Pass accuracy", home: pct(homeByName, k, "totalPasses"), away: pct(awayByName, k, "totalPasses"), key: "passAccuracy"))
+            }
         }
+        return out
     }
 
     // MARK: Extras from the same summary payload

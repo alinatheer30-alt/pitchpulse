@@ -161,7 +161,7 @@ struct LeagueWidget: Widget {
 struct WidgetBackground: View {
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(hex: 0x141A24), Color(hex: 0x07090D)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            LinearGradient(colors: [Color(hex: 0x182540), Color(hex: 0x0B1220)], startPoint: .topLeading, endPoint: .bottomTrailing)
             RadialGradient(colors: [PP.C.pulse.opacity(0.16), .clear], center: .topLeading, startRadius: 0, endRadius: 180)
         }
     }
@@ -208,7 +208,7 @@ struct ClubWidgetView: View {
             HStack(spacing: 6) {
                 CrestImage(image: entry.titleLogo, size: 22)
                 Spacer()
-                if f.status.isLive { liveTag(f) } else { Text(f.isHome(teamID) ? "HOME" : "AWAY").font(.system(size: 9, weight: .heavy)).foregroundStyle(PP.C.text3) }
+                if f.status.isLive { liveTag(f) } else { Text(f.isHome(teamID) ? "Home" : "Away").font(.system(size: 9, weight: .heavy)).foregroundStyle(PP.C.text3) }
             }
             Spacer(minLength: 0)
             HStack(spacing: 6) {
@@ -231,7 +231,7 @@ struct ClubWidgetView: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
                     CrestImage(image: entry.titleLogo, size: 18)
-                    Text(entry.title.uppercased()).font(.system(size: 10, weight: .heavy)).foregroundStyle(PP.C.text2).lineLimit(1)
+                    Text(entry.title).font(.system(size: 10, weight: .heavy)).foregroundStyle(PP.C.text2).lineLimit(1)
                 }
                 HStack(spacing: 10) {
                     CrestImage(image: entry.crests[f.home.id], size: 38)
@@ -254,7 +254,7 @@ struct ClubWidgetView: View {
             if entry.fixtures.count > 1 {
                 Rectangle().fill(PP.C.stroke).frame(width: 1)
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("THEN").font(.system(size: 9, weight: .heavy)).foregroundStyle(PP.C.text3)
+                    Text("Then").font(.system(size: 9, weight: .heavy)).foregroundStyle(PP.C.text3)
                     ForEach(entry.fixtures.dropFirst().prefix(2)) { g in
                         Link(destination: URL(string: "pitchpulse://match/\(g.id)")!) {
                             HStack(spacing: 6) {

@@ -3,10 +3,16 @@
 name: Build & test iOS
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write   # only used to publish screenshots to the ci-screenshots branch
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 40
     defaults:
       run:
@@ -28,13 +34,34 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project PitchPulse.xcodeproj -scheme PitchPulse -destination "id=${{ steps.sim.outputs.udid }}" \
-            CODE_SIGNING_ALLOWED=NO build | tee build.log | grep -E "error:|warning: unre|BUILD (SUCCEEDED|FAILED)" || true
+            CODE_SIGNING_ALLOWED=NO -derivedDataPath dd build | tee build.log | grep -E "error:|warning: unre|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" build.log
       - name: Run tests (offline parsing + real ESPN data)
         run: |
           set -o pipefail
           xcodebuild -project PitchPulse.xcodeproj -scheme PitchPulse -destination "id=${{ steps.sim.outputs.udid }}" \
-            CODE_SIGNING_ALLOWED=NO test | tee test.log | grep -E "error:|Test Case .*(passed|failed)|TEST (SUCCEEDED|FAILED)"
+            CODE_SIGNING_ALLOWED=NO -derivedDataPath dd test | tee test.log | grep -E "error:|Test Case .*(passed|failed)|TEST (SUCCEEDED|FAILED)|ANALYSIS\||PREDICTION\|"
+      - name: Screenshots with real data
+        if: always()
+        run: |
+          APP=$(find dd/Build/Products -name PitchPulse.app -maxdepth 2 | head -1)
+          [ -n "$APP" ] || exit 0
+          U=${{ steps.sim.outputs.udid }}
+          xcrun simctl boot $U || true; xcrun simctl bootstatus $U -b
+          xcrun simctl install $U "$APP"
+          mkdir -p shots
+          shot() { # name tab route matchtab
+            xcrun simctl terminate $U com.alsammak.pitchpulse || true
+            SIMCTL_CHILD_PP_SHOT=1 SIMCTL_CHILD_PP_TAB=$2 SIMCTL_CHILD_PP_ROUTE=$3 SIMCTL_CHILD_PP_MATCHTAB=$4 xcrun simctl launch $U com.alsammak.pitchpulse
+            sleep 22; xcrun simctl io $U screenshot shots/$1.png
+          }
+          shot home home; shot matches matches
+          shot overview home match/704645; shot analysis home match/704645 analysis
+          shot stats home match/704645 stats; shot lineups home match/704645 lineups
+          shot team home team/359; shot following me
+          cd shots && sips -Z 1400 *.png >/dev/null
+          git init -q && git checkout -qb ci-screenshots && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Screenshots for ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-screenshots
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4

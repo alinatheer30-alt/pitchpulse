@@ -97,7 +97,7 @@ struct PlayerProfileView: View {
         return LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
             ForEach(items) { item in
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(item.label.uppercased()).font(PP.F.micro).foregroundStyle(PP.C.text3)
+                    Text(item.label).font(PP.F.micro).foregroundStyle(PP.C.text3)
                     Text(item.value).font(PP.F.callout.weight(.semibold)).foregroundStyle(item.label == "Status" ? PP.C.loss : PP.C.text).lineLimit(2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -42,7 +42,7 @@ struct LineupsTab: View {
         VStack(alignment: .leading, spacing: PP.S.lg) {
             if let home, let away {
                 HStack(spacing: 8) {
-                    Pill(text: home.isConfirmed && away.isConfirmed ? "CONFIRMED LINE-UPS" : "PREDICTED LINE-UPS", color: home.isConfirmed ? PP.C.win : PP.C.yellow)
+                    Pill(text: home.isConfirmed && away.isConfirmed ? "Confirmed line-ups" : "Predicted line-ups", color: home.isConfirmed ? PP.C.win : PP.C.yellow)
                     Spacer()
                 }
                 teamBar(away, alignTop: true)
@@ -85,7 +85,7 @@ struct LineupsTab: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Crest(url: l.team.logo, size: 18)
-                    Text("SUBSTITUTES").font(PP.F.eyebrow).foregroundStyle(PP.C.text3)
+                    Text("Substitutes").font(PP.F.eyebrow).foregroundStyle(PP.C.text3)
                 }
                 .padding(PP.S.md)
                 ForEach(l.substitutes) { p in playerRow(p, marks[p.id]) }

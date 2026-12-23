@@ -68,7 +68,7 @@ struct HeroMatchCard: View {
         VStack(spacing: PP.S.lg) {
             HStack {
                 Crest(url: fixture.league.logo, name: fixture.league.name, size: 16)
-                Text(fixture.league.name).font(PP.F.caption).foregroundStyle(PP.C.text2).lineLimit(1)
+                Text(fixture.league.name).font(PP.F.caption).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
                 Spacer()
                 if let label { Pill(text: label, filled: true) }
             }
@@ -81,15 +81,8 @@ struct HeroMatchCard: View {
             }
         }
         .padding(PP.S.xl)
-        .background {
-            ZStack {
-                PP.heroGradient
-                PP.pulseGlow
-                PitchLinesBackdrop().opacity(0.35)
-            }
-        }
+        .background { ClubColorsBackdrop(home: fixture.home.id, away: fixture.away.id) }
         .clipShape(RoundedRectangle(cornerRadius: PP.R.hero, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: PP.R.hero, style: .continuous).strokeBorder(PP.C.strokeHi))
     }
 
     private func side(_ t: TeamRef) -> some View {
@@ -105,23 +98,38 @@ struct HeroMatchCard: View {
         let s = fixture.status
         VStack(spacing: 6) {
             if s.isScheduled || (s.isDisrupted && fixture.goals.home == nil) {
-                Text(Fmt.time(fixture.kickoff, tz: tz)).font(PP.F.score(30)).foregroundStyle(PP.C.text)
-                Text(Fmt.day(fixture.kickoff, tz: tz)).font(PP.F.caption).foregroundStyle(PP.C.text2)
+                Text(Fmt.time(fixture.kickoff, tz: tz)).font(PP.F.score(38)).foregroundStyle(PP.C.text)
+                Text(Fmt.day(fixture.kickoff, tz: tz)).font(PP.F.caption).foregroundStyle(.white.opacity(0.85))
                 if s.isScheduled, fixture.kickoff > .now, fixture.kickoff.timeIntervalSinceNow < 86400 * 2 {
                     Text(fixture.kickoff, style: .relative).font(PP.F.micro).foregroundStyle(PP.C.pulse).monospacedDigit()
                 }
                 if s.isDisrupted { Pill(text: s.label, color: PP.C.yellow) }
             } else {
                 Text("\(fixture.goals.home ?? 0) – \(fixture.goals.away ?? 0)")
-                    .font(PP.F.score(38)).foregroundStyle(PP.C.text)
+                    .font(PP.F.score(52)).foregroundStyle(PP.C.text)
                     .contentTransition(.numericText())
                 if s.isLive { LiveBadge(text: s.shortLabel) }
-                else { Text(s.label).font(PP.F.caption).foregroundStyle(PP.C.text2) }
+                else { Text(s.label).font(PP.F.caption).foregroundStyle(.white.opacity(0.85)) }
                 if let pen = fixture.score?.penalty, let h = pen.home, let a = pen.away {
-                    Text("Pens \(h)–\(a)").font(PP.F.micro).foregroundStyle(PP.C.text2)
+                    Text("Pens \(h)–\(a)").font(PP.F.micro).foregroundStyle(.white.opacity(0.85))
                 }
             }
         }
+    }
+}
+
+/// The match wears both clubs' colours, meeting on a diagonal like a half-and-half scarf.
+struct ClubColorsBackdrop: View {
+    let home: Int, away: Int
+    var body: some View {
+        let c = TeamColors.shared.pair(home: home, away: away)
+        Canvas { ctx, size in
+            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(c.away.backdrop))
+            var p = Path()
+            p.move(to: .zero); p.addLine(to: CGPoint(x: size.width * 0.62, y: 0)); p.addLine(to: CGPoint(x: size.width * 0.38, y: size.height)); p.addLine(to: CGPoint(x: 0, y: size.height)); p.closeSubpath()
+            ctx.fill(p, with: .color(c.home.backdrop))
+        }
+        .overlay(LinearGradient(colors: [.black.opacity(0.12), .black.opacity(0.42)], startPoint: .top, endPoint: .bottom))
     }
 }
 
