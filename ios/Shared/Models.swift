@@ -336,6 +336,7 @@ struct BroadcastInfo: Codable, Hashable, Sendable {
     let confirmed: ConfirmedBroadcast
     let competitionRights: [RightsEntry]
     var disclaimer: String?
+    var usListings: [String] = []
 }
 
 struct CommentaryItem: Codable, Hashable, Sendable, Identifiable {

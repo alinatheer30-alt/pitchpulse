@@ -73,6 +73,11 @@ struct Preferences: Codable, Equatable, Sendable {
     var leagues: [LeagueRef] = []
     var players: [FollowedPlayer] = []
     var broadcastCountry = "BH"
+    /// Countries listed under "Where to watch". Optional so settings saved by older versions still load.
+    var tvCountries: [String]?
+    static let defaultTVCountries = ["BH", "US", "IL", "GB", "ES", "PL"]
+    /// The main country first, then the others in the chosen order.
+    var watchCountries: [String] { [broadcastCountry] + (tvCountries ?? Self.defaultTVCountries).filter { $0 != broadcastCountry } }
     var timeZoneID: String? // nil = device time zone
     var appearance: AppearanceMode = .dark
     var hapticsEnabled = true

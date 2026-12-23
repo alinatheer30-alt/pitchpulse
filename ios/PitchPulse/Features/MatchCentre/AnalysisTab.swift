@@ -176,7 +176,7 @@ struct WatchCard: View {
                 HStack {
                     Text("Where to watch").font(PP.F.headline).foregroundStyle(PP.C.text)
                     Spacer()
-                    Button("Details", action: openDetails).font(PP.F.callout).foregroundStyle(PP.C.text2)
+                    Button("All countries", action: openDetails).font(PP.F.callout).foregroundStyle(PP.C.text2)
                 }
                 if !info.confirmed.stations.isEmpty {
                     Text(info.confirmed.stations.compactMap(\.name).joined(separator: ", ")).font(PP.F.callout).foregroundStyle(PP.C.text)

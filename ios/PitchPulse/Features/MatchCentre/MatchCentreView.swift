@@ -152,7 +152,7 @@ struct MatchCentreView: View {
         case .table: if let e = vm.extras { StandingsTable(groups: e.table, highlight: [core.fixture.home.id, core.fixture.away.id]) }
         case .h2h: if let e = vm.extras { H2HTab(fixture: core.fixture, items: e.headToHead) }
         case .odds: if let e = vm.extras { OddsTab(odds: e.odds) }
-        case .tv: if let e = vm.extras { BroadcastTab(info: e.broadcast) }
+        case .tv: if let e = vm.extras { BroadcastTab(fixture: core.fixture, info: e.broadcast) }
         case .commentary: if let e = vm.extras { CommentaryTab(items: e.commentary ?? []) }
         }
     }

@@ -14,3 +14,8 @@ jobs:
         run: find ios -name '*.swift' | xargs swiftc -frontend -parse
       - name: Compile core and run tests
         run: python3 ci/linux/prepare.py && cd linuxpkg && swift test 2>&1
+      - name: Watch links respond
+        shell: bash {0}
+        run: |
+          grep -oP 'link\("[^"]+", "\K[^"]+' ios/Shared/Broadcasts.swift | sort -u | while read u; do
+            echo "LINK $(curl -sL -o /dev/null -m 20 -A 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile Safari/604.1' -w '%{http_code} %{url_effective}' "$u") <- $u"; done

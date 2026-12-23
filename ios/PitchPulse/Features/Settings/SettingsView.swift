@@ -71,9 +71,10 @@ struct SettingsView: View {
             } header: { Text("Alerts") } footer: { Text("Kick-off alerts fire at the exact time. Goals, cards and results are checked every minute while PitchPulse is open, and in the background whenever iOS allows (usually every 15–30 min). Free — no server or paid account needed.") }
 
             Section("Region") {
-                Picker("TV country", selection: $model.prefs.broadcastCountry) {
+                Picker("Main TV country", selection: $model.prefs.broadcastCountry) {
                     ForEach(Self.countries, id: \.self) { c in Text("\(flag(c)) \(countryName(c))").tag(c) }
                 }
+                NavigationLink("Countries under Where to watch") { WatchCountriesView() }
                 Picker("Time zone", selection: Binding(get: { model.prefs.timeZoneID ?? "" }, set: { model.prefs.timeZoneID = $0.isEmpty ? nil : $0 })) {
                     Text("Device (\(TimeZone.current.identifier))").tag("")
                     ForEach(Self.zones, id: \.self) { Text($0.replacingOccurrences(of: "_", with: " ")).tag($0) }
@@ -141,6 +142,25 @@ struct SettingsView: View {
         if let c = model.prefs.myClub, ids.contains(c.id) { model.prefs.myClub = nil }
     }
 
-    static let countries = ["BH", "SA", "AE", "QA", "KW", "OM", "EG", "JO", "GB", "IE", "US", "CA", "ES", "PT", "FR", "DE", "IT", "NL", "TR", "IN", "AU"]
-    static let zones = ["Asia/Bahrain", "Asia/Riyadh", "Asia/Dubai", "Asia/Qatar", "Asia/Kuwait", "Europe/London", "Europe/Madrid", "Europe/Lisbon", "Europe/Paris", "America/New_York", "America/Los_Angeles", "Asia/Kolkata", "Australia/Sydney"]
+    static let countries = ["BH", "US", "IL", "GB", "ES", "PL", "SA", "AE", "QA", "KW", "OM", "EG", "JO", "IE", "CA", "PT", "FR", "DE", "IT", "NL", "TR", "IN", "AU"]
+    static let zones = ["Asia/Bahrain", "Asia/Riyadh", "Asia/Dubai", "Asia/Qatar", "Asia/Kuwait", "Europe/London", "Europe/Madrid", "Europe/Lisbon", "Europe/Paris", "Europe/Warsaw", "Asia/Jerusalem", "America/New_York", "America/Los_Angeles", "Asia/Kolkata", "Australia/Sydney"]
+}
+
+struct WatchCountriesView: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        List(SettingsView.countries, id: \.self) { c in
+            Toggle("\(flag(c)) \(countryName(c))", isOn: Binding(
+                get: { model.prefs.watchCountries.contains(c) },
+                set: { on in
+                    var list = model.prefs.tvCountries ?? Preferences.defaultTVCountries
+                    list.removeAll { $0 == c }
+                    if on { list.append(c) }
+                    model.prefs.tvCountries = list
+                }))
+            .tint(PP.C.pulse).disabled(c == model.prefs.broadcastCountry)
+        }
+        .scrollContentBackground(.hidden).background(PP.C.bg)
+        .navigationTitle("Where to watch")
+    }
 }

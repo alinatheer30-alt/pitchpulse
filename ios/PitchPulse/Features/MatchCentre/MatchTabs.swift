@@ -465,63 +465,54 @@ struct OddsTab: View {
 
 // MARK: - TV
 
+/// Every chosen country in one list, main country first.
 struct BroadcastTab: View {
+    let fixture: Fixture
     let info: BroadcastInfo?
     @Environment(AppModel.self) private var model
-    @State private var safari: URL?
 
     var body: some View {
         VStack(alignment: .leading, spacing: PP.S.lg) {
-            HStack {
-                Text("Viewing country").font(PP.F.caption).foregroundStyle(PP.C.text2)
-                Spacer()
-                Text("\(flag(model.prefs.broadcastCountry)) \(countryName(model.prefs.broadcastCountry))").font(PP.F.callout.weight(.semibold))
+            ForEach(model.prefs.watchCountries, id: \.self) { c in
+                CountryWatchCard(country: c, rights: Broadcasts.rightsFor(slug: fixture.league.slug, country: c, on: fixture.kickoff),
+                                 listed: c == "US" ? info?.usListings ?? [] : [])
             }
-            if let info {
-                Card {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Label("Confirmed for this match", systemImage: "checkmark.seal.fill").font(PP.F.headline)
-                            .foregroundStyle(info.confirmed.stations.isEmpty ? PP.C.text2 : PP.C.win)
-                        if info.confirmed.stations.isEmpty {
-                            Text(info.confirmed.source == nil ? "No free per-match TV listing exists for \(countryName(info.country)) — competition rights are shown below." :
-                                    info.confirmed.checked ? "No channel has been confirmed for this match in \(countryName(info.country)) yet." :
-                                    "The listings provider has no entry for this match.")
-                                .font(PP.F.callout).foregroundStyle(PP.C.text2)
-                        }
-                        ForEach(info.confirmed.stations) { s in
+            Text("These services hold the rights to \(fixture.league.name). They may not show every match, and most only work inside their own country. Change the list in Following, under Region.")
+                .font(PP.F.caption).foregroundStyle(PP.C.text3).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+struct CountryWatchCard: View {
+    let country: String
+    let rights: [RightsEntry]
+    let listed: [String]
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("\(flag(country)) \(countryName(country))").font(PP.F.headline).foregroundStyle(PP.C.text)
+                if !listed.isEmpty { Text("Listed for this match: \(listed.joined(separator: ", "))").font(PP.F.callout).foregroundStyle(PP.C.win) }
+                if rights.isEmpty { Text("No broadcaster confirmed for this competition.").font(PP.F.callout).foregroundStyle(PP.C.text2) }
+                ForEach(rights) { r in
+                    Text(r.broadcaster).font(PP.F.callout).foregroundStyle(PP.C.text2)
+                    ForEach(r.watch) { w in
+                        Link(destination: w.url) {
                             HStack(spacing: 10) {
-                                RemoteImage(url: s.logo, size: 28) { Image(systemName: "tv").foregroundStyle(PP.C.text3) }
-                                Text(s.name ?? "").font(PP.F.callout.weight(.semibold))
+                                Image(systemName: "play.fill").font(.system(size: 12)).foregroundStyle(PP.C.pulse)
+                                Text("Open \(w.name)").font(PP.F.headline).foregroundStyle(PP.C.text)
                                 Spacer()
-                                if let t = s.type { Pill(text: t.uppercased()) }
+                                if w.free { Text("Free").font(PP.F.caption).foregroundStyle(PP.C.win) }
                             }
+                            .padding(.horizontal, 14).frame(minHeight: 44)
+                            .background(PP.C.surfaceHi, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                         }
                     }
+                    if let n = r.notes { Text(n).font(PP.F.caption).foregroundStyle(PP.C.text2).fixedSize(horizontal: false, vertical: true) }
+                    Link("Where this comes from", destination: r.source).font(PP.F.caption).tint(PP.C.text3)
                 }
-                Card {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Label("Competition rights", systemImage: "doc.text.magnifyingglass").font(PP.F.headline).foregroundStyle(PP.C.text)
-                        Text("Who holds the rights to this competition in \(countryName(info.country)). It does not guarantee this specific match is shown.")
-                            .font(PP.F.caption).foregroundStyle(PP.C.text3)
-                        if info.competitionRights.isEmpty {
-                            Text("No verified rights record for this competition here.").font(PP.F.callout).foregroundStyle(PP.C.text2)
-                        }
-                        ForEach(info.competitionRights) { r in
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack { Text(r.broadcaster).font(PP.F.callout.weight(.bold)); if r.exclusive { Pill(text: "Exclusive") } }
-                                ForEach(r.watch) { w in Link(destination: w.url) { Label("Open \(w.name)", systemImage: "play.fill").font(PP.F.callout.weight(.bold)) }.tint(PP.C.pulse) }
-                                if let n = r.notes { Text(n).font(PP.F.caption).foregroundStyle(PP.C.text2) }
-                                Text("Rights until \(r.validUntil)").font(PP.F.caption).foregroundStyle(PP.C.text3)
-                                Button("Source") { safari = r.source }.font(PP.F.caption.weight(.semibold))
-                            }
-                        }
-                    }
-                }
-            } else {
-                Card { EmptyState(icon: "tv.slash", title: "Broadcast info unavailable") }
             }
         }
-        .sheet(item: $safari) { SafariView(url: $0).ignoresSafeArea() }
     }
 }
 

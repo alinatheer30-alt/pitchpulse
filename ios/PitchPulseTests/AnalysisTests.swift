@@ -57,6 +57,20 @@ final class AnalysisTests: XCTestCase {
         XCTAssertGreaterThan(two, 8); XCTAssertLessThan(red, 5.5)
         XCTAssertNil(PlayerRatings.rate(p("F", appeared: false), conceded: 0, scored: 0, finished: true))
     }
+    /// The big six competitions in every default country, plus gaps we deliberately leave unclaimed.
+    func testWhereToWatchInEachCountry() {
+        let d = ESPN.date("2026-12-26T15:00Z")!
+        func names(_ slug: String, _ c: String) -> [String] { Broadcasts.rightsFor(slug: slug, country: c, on: d).flatMap(\.watch).map(\.name) }
+        for c in Preferences.defaultTVCountries {
+            for slug in ["eng.1", "esp.1", "ita.1", "ger.1", "uefa.champions"] { XCTAssertEqual(Broadcasts.rightsFor(slug: slug, country: c, on: d).count, 1, "\(slug) \(c)") }
+        }
+        XCTAssertEqual(names("eng.1", "US"), ["Peacock"]); XCTAssertEqual(names("eng.1", "IL"), ["Sport 1"])
+        XCTAssertEqual(names("esp.1", "GB"), ["Premier Sports", "Disney+"]); XCTAssertEqual(names("esp.1", "IL"), ["ONE"])
+        XCTAssertEqual(names("eng.1", "ES"), ["DAZN"]); XCTAssertEqual(names("eng.1", "PL"), ["CANAL+"])
+        XCTAssertTrue(names("fra.1", "IL").isEmpty); XCTAssertTrue(names("ksa.1", "GB").isEmpty)
+        var p = Preferences(); p.broadcastCountry = "ES"
+        XCTAssertEqual(p.watchCountries, ["ES", "BH", "US", "IL", "GB", "PL"])
+    }
     func testBahrainRights() {
         let d = ESPN.date("2026-12-26T15:00Z")!
         XCTAssertEqual(Broadcasts.rightsFor(slug: "eng.1", country: "BH", on: d).first?.watch.first?.name, "TOD")
